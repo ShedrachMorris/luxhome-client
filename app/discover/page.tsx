@@ -1,6 +1,24 @@
+import Pagination from "@/components/Pagination";
+import PropertyGrid from "@/components/PropertyGrid";
+import SearchBar from "@/components/SearchBar";
+import FilterSidebar from "@/components/FilterSideBar";
+
+
 export default function Discover() {
   return ( 
-    <nav>
-        This is the discover page
-    </nav>
+    <div>
+        <SearchBar/>
+
+<main className="flex gap-6">
+
+   <FilterSidebar/>
+
+   <PropertyGrid/>
+
+</main>
+
+<Pagination/>
+    </div>
+       
+    
   )}
