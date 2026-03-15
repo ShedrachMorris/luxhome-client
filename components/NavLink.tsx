@@ -16,7 +16,7 @@ export default function NavLink({href, label}: NavLinkProps){
   return (
     <Link
       href={href}
-      className={`text-sm transition-colors ${
+      className={` transition-colors ${
         isActive ? "text-black font-medium" : "text-gray-400"
       }`}
     >

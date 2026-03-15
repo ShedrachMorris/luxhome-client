@@ -31,9 +31,9 @@ export default function RootLayout({
         
 
         <main className="min-h-screen">
-          <Navbar/>
+          
           {children}
-          <Footer/>
+          
         </main>
       </body>
     </html>
