@@ -8,7 +8,7 @@ import { useState } from 'react';
 export default function Hero() {
     const [guests, setGuests] = useState(1);
     return(
-        <main className="relative h-screen w-full">
+        <main className="relative h-screen ">
 
             
             <Image 
@@ -44,7 +44,7 @@ export default function Hero() {
        <section className='flex flex-col md:flex-row border border-white rounded-md text-white mt-25 py-4 px-3 '>
 <div className='border-r border-white/30 px-4 text-2xl'>
     <h1 className='text-white mb-3'>WHERE</h1>
-    <select className='bg-transparent w-full border border-white/30 p-2 text-white '>
+    <select  defaultValue="" className='bg-transparent w-full border border-white/30 p-2 text-white '>
 
 
 <option value="" disabled selected hidden>
