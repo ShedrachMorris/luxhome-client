@@ -99,21 +99,6 @@ const Testimonial = () => {
       </Swiper>
 
 
-      <style dangerouslySetInnerHTML={{
-        __html: `
-        .swiper-horizontal > .swiper-pagination-bullets {
-          bottom: 10px !important;
-        }
-        .swiper-pagination-bullet {
-          background-color: rgba(255, 255, 255, 0.5) !important;
-          opacity: 1 !important;
-          width: 10px !important;
-          height: 10px !important;
-        }
-        .swiper-pagination-bullet-active {
-          background-color: white !important;
-        }
-      `}} />
     </div>
   )
 }
