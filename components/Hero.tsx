@@ -47,16 +47,15 @@ export default function Hero() {
     <select  defaultValue="" className='bg-transparent w-full border border-white/30 p-2 text-white '>
 
 
-<option value="" disabled selected hidden>
-      Select a location
-    </option>
-<option value="lagos" className="text-black">
-Lagos
-</option>
-
-<option value="abuja" className="text-black">
-Abuja
-</option>
+ <option value="" disabled hidden>
+    Select a location
+  </option>
+  <option value="lagos" className="text-black">
+    Lagos
+  </option>
+  <option value="abuja" className="text-black">
+    Abuja
+  </option>
 
 </select>
 
