@@ -33,7 +33,7 @@ const Faq = () => {
         Frequently Asked Questions
       </h1>
 
-      <div className="border border-[#808080] rounded-md text-[#808080] divide-y">
+      <div className="border border-[#808080] rounded-md font-semibold divide-y">
         {faqData.map((faq, index) => (
           <div key={index}>
             <button
