@@ -3,7 +3,7 @@ import Hero from "@/components/Hero";
 import Navbar from "@/components/Navbar";
 import Image from "next/image";
 import About from "@/components/About";
-import Services from "./services/page";
+import Services from "@/components/Services";
 import Testimonial from "@/components/Testimonial";
 import Faq from "@/components/Faq";
 import FooterEnd from "@/components/FooterEnd";
@@ -11,7 +11,7 @@ import FooterEnd from "@/components/FooterEnd";
 export default function Home() {
   return (
     <div className="">
-     <Navbar/>
+    
      <main>
 <Hero />
 <Services />
@@ -22,7 +22,7 @@ export default function Home() {
 
      </main>
       
-      <Footer/>
+     
            
     </div>
   );
