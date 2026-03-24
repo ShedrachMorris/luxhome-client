@@ -1,6 +1,6 @@
 export interface ApiResponse {
   success: boolean
-  count: number
+
   properties: Property[]
 }
 

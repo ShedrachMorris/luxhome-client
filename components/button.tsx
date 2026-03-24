@@ -16,7 +16,7 @@ export default function Button({
 
   const styles = {
     primary: "bg-[#1E3A8A] text-white hover:bg-[#1E3A8A]/90",
-    outline: "border border-white text-white",
+    outline: "border",
     ghost: "text-gray-500 hover:text-black bg-transparent"
   };
 

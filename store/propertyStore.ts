@@ -38,7 +38,7 @@ set({
 
 properties:response.properties,
 
-count:response.count,
+
 
 loading:false
 
