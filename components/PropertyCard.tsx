@@ -1,5 +1,5 @@
 "use client";
-
+import Link from "next/link";
 import Button from "@/components/button";
 import { Property } from "@/types/property";
 import { Bed, Bath, Maximize, Heart } from "lucide-react";
@@ -32,13 +32,13 @@ Rent
 
 </div>
 
-<div className="p-4">
+<div className="p-4 text-center">
 
-<h3 className=" text-lg">
+<h3 className="  font-semibold text-lg mb-1">
 {property.title}
 </h3>
 
-<p className="text-gray-500 text-sm">
+<p className="text-gray-500 text-sm mb-3">
 {property.location}
 </p>
 
@@ -68,12 +68,16 @@ Rent
 ₦{property.price.toLocaleString()}
 
 </p>
+<Link href={`/property/${property._id}`}>
 
-<Button variant="outline">
-
+<button className="border-2 border-[#1E3A8A] px-2.5 py-1.5 rounded-md cursor-pointer text-xs hover:text-white hover:bg-[#1E3A8A]">
 View Property
+</button>
 
-</Button>
+
+
+
+</Link>
 
 </div>
 
