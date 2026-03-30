@@ -10,20 +10,15 @@ import FooterEnd from "@/components/FooterEnd";
 
 export default function Home() {
   return (
-    <div className="">
-    
+   <div className="">
      <main>
-<Hero />
-<Services />
-<About />
-<Testimonial />
-<Faq />
-<FooterEnd />
-
+      <Hero />
+      <Services />
+      <About />
+      <Testimonial />
+      <Faq />
+      <FooterEnd />
      </main>
-      
-     
-           
     </div>
   );
 }
