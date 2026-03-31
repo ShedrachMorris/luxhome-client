@@ -3,10 +3,23 @@ import Image from 'next/image';
 import Button from './button';
 import { Plus, Minus, Search } from 'lucide-react';
 import { useState } from 'react';
+import { useRouter } from "next/navigation";
 
 
 export default function Hero() {
-    const [guests, setGuests] = useState(1);
+    const [location,setLocation] = useState("");
+const [checkIn,setCheckIn] = useState("");
+const [checkOut,setCheckOut] = useState("");
+const [guests,setGuests] = useState(1);
+
+const router = useRouter();
+   const handleSearch = ()=>{
+
+router.push(
+`/properties?location=${location}&guests=${guests}&checkIn=${checkIn}&checkOut=${checkOut}`
+);
+
+};
     return(
         <main className="relative h-screen ">
 
@@ -44,7 +57,10 @@ export default function Hero() {
        <section className='flex flex-col md:flex-row border border-white rounded-md text-white mt-25 py-4 px-3 '>
 <div className='border-r border-white/30 px-4 text-2xl'>
     <h1 className='text-white mb-3'>WHERE</h1>
-    <select  defaultValue="" className='bg-transparent w-full border border-white/30 p-2 text-white '>
+    <select  
+    value={location}
+onChange={(e)=>setLocation(e.target.value)}
+ className='bg-transparent w-full border border-white/30 p-2 text-white'>
 
 
  <option value="" disabled hidden>
@@ -63,6 +79,8 @@ export default function Hero() {
 <div className='border-r border-white/30 px-4 text-2xl'>
   <h1 className='text-white mb-3'>CHECK IN</h1>
   <input 
+  value={checkIn}
+onChange={(e)=>setCheckIn(e.target.value)}
     type="date" 
     placeholder='Select date' 
     className='bg-transparent w-full border border-white/30 p-2 text-white placeholder:text-gray-400'
@@ -70,7 +88,10 @@ export default function Hero() {
 </div>
 <div className='border-r border-white/30 px-4 text-2xl'>
     <h1 className='text-white  mb-3'>CHECK OUT</h1>
-    <input type="date" 
+    <input
+    value={checkOut}
+onChange={(e)=>setCheckOut(e.target.value)}
+ type="date" 
     placeholder='Select date'  
     className='bg-transparent w-full border border-white/30 p-2 text-white placeholder:text-gray-400'/>
     
@@ -98,7 +119,7 @@ export default function Hero() {
         
         <div className='flex gap-1 items-center'>
             <Search size={25}/>
-<Button variant="primary" >
+<Button variant="primary"onClick={handleSearch} >
              Search
         </Button>
         </div>

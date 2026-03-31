@@ -1,10 +1,12 @@
 import { create } from "zustand";
 import { Property } from "@/types/property";
-import { getProperties } from "@/api/property";
+import { getProperties, searchProperties } from "@/api/property";
 
 interface PropertyState{
 
 properties:Property[];
+
+searchResults:Property[];
 
 count:number;
 
@@ -14,11 +16,15 @@ error:string | null;
 
 fetchProperties:()=>Promise<void>;
 
+searchPropertyResults:(keyword:string)=>Promise<void>;
+
 }
 
 export const usePropertyStore = create<PropertyState>((set)=>({
 
 properties:[],
+
+searchResults:[],
 
 count:0,
 
@@ -49,6 +55,38 @@ loading:false
 set({
 
 error:error.response?.data?.message || "Failed to fetch properties",
+
+loading:false
+
+});
+
+}
+
+},
+
+searchPropertyResults: async(keyword)=>{
+
+if(keyword.length < 2) return;
+
+set({loading:true,error:null});
+
+try{
+
+const response = await searchProperties(keyword);
+
+set({
+
+searchResults:response.properties,
+
+loading:false
+
+});
+
+}catch{
+
+set({
+
+error:"Search failed",
 
 loading:false
 
