@@ -2,60 +2,44 @@ import { create } from "zustand";
 import { Property } from "@/types/property";
 import { getProperties } from "@/api/property";
 
-interface PropertyState{
+interface PropertyState {
+  properties: Property[];
 
-properties:Property[];
+  count: number;
 
-count:number;
+  loading: boolean;
 
-loading:boolean;
+  error: string | null;
 
-error:string | null;
-
-fetchProperties:()=>Promise<void>;
-
+  fetchProperties: () => Promise<void>;
 }
 
-export const usePropertyStore = create<PropertyState>((set)=>({
+export const usePropertyStore = create<PropertyState>((set) => ({
+  properties: [],
 
-properties:[],
+  count: 0,
 
-count:0,
+  loading: false,
 
-loading:false,
+  error: null,
 
-error:null,
+  fetchProperties: async () => {
+    set({ loading: true, error: null });
 
-fetchProperties: async()=>{
+    try {
+      const response = await getProperties();
 
-set({loading:true,error:null});
+      set({
+        properties: response.properties,
 
-try{
+        loading: false,
+      });
+    } catch (error: any) {
+      set({
+        error: error.response?.data?.message || "Failed to fetch properties",
 
-const response = await getProperties();
-
-set({
-
-properties:response.properties,
-
-
-
-loading:false
-
-});
-
-}catch(error:any){
-
-set({
-
-error:error.response?.data?.message || "Failed to fetch properties",
-
-loading:false
-
-});
-
-}
-
-}
-
+        loading: false,
+      });
+    }
+  },
 }));
