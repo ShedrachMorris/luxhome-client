@@ -1,5 +1,7 @@
 import axios from "axios";
 
+// the base url now has /api
+
 const api = axios.create({
   baseURL: "https://luxhome-api.onrender.com/api",
   headers: {
