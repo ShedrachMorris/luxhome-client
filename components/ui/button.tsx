@@ -21,6 +21,8 @@ const buttonVariants = cva(
         link: "text-primary underline-offset-4 hover:underline",
         adminauthBtn:
           "bg-primary-color rounded-full font-[500] text-[14px] text-white",
+        listProperty:
+          "bg-primary-color flex justify-start gap-[10px] rounded-[10px] font-[500] text-[14px] text-white",
       },
       size: {
         default:
@@ -35,6 +37,7 @@ const buttonVariants = cva(
           "size-7 rounded-[min(var(--radius-md),12px)] in-data-[slot=button-group]:rounded-lg",
         "icon-lg": "size-9",
         adminauthBtn: "w-full h-[48px]",
+        listProperty: "p-[20px]",
       },
     },
     defaultVariants: {

@@ -24,7 +24,7 @@ export default function page() {
 
     try {
       const response = await adminAxios.post("/auth/login", {
-        email: identifier.trim(), // ← Send as email (backend now supports it)
+        email: identifier.trim(),
         password: password.trim(),
       });
 
@@ -34,8 +34,8 @@ export default function page() {
         const token = data.accessToken || data.token;
         const userData = data.user;
 
-        login(userData, token); // from zustand
-        await fetchCurrentUser(); // optional
+        login(userData, token);
+        await fetchCurrentUser();
 
         router.push("/admin/overview");
         router.refresh();

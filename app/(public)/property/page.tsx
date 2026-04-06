@@ -52,6 +52,7 @@ import { useEffect } from "react";
 import PropertyCard from "@/components/PropertyCard";
 import Button from "@/components/button";
 import { usePropertyStore } from "@/store/propertyStore";
+import { Spinner } from "@/components/ui/spinner";
 
 export default function Properties() {
   const { properties, loading, error, fetchProperties } = usePropertyStore();
@@ -61,7 +62,11 @@ export default function Properties() {
   }, []);
 
   if (loading)
-    return <p className="text-center mt-20">Loading properties...</p>;
+    return (
+      <p className="text-center mt-20  flex justify-center items-center">
+        <Spinner />
+      </p>
+    );
 
   if (error) return <p className="text-center text-red-500">{error}</p>;
 
