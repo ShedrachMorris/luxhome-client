@@ -1,5 +1,6 @@
 "use client";
 
+import { Spinner } from "@/components/ui/spinner";
 import { useAdminPropertyStore } from "@/store/admin-property-store";
 import { useAdminUserStore } from "@/store/admin-user-store";
 import { useEffect } from "react";
@@ -16,7 +17,12 @@ export default function OverviewGrid() {
     fetchProperties({ status: "pending" });
   }, [fetchProperties, fetchStats, fetchUsers]);
 
-  if (loading && !stats) return <div className="p-8">Loading dashboard...</div>;
+  if (loading && !stats)
+    return (
+      <div className="p-8 flex justify-center items-center">
+        <Spinner />
+      </div>
+    );
 
   return (
     <div className="w-full grid grid-cols-1 sm:grid-cols-4 gap-[20px]">

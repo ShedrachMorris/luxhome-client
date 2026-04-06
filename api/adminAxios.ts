@@ -2,7 +2,7 @@ import axios from "axios";
 import Cookies from "js-cookie";
 
 const adminAxios = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_URL || "http://localhost:1500",
+  baseURL: process.env.NEXT_PUBLIC_API_URL || "http://localhost:1500/api",
 });
 
 adminAxios.interceptors.request.use(

@@ -1,7 +1,14 @@
+"use client";
+
 import Link from "next/link";
 import Image from "next/image";
 import NavLink from "./NavLink";
+import { useAuthStore } from "@/store/authStore";
+import { DropdownMenuAvatar } from "./avatar-dropdown";
+
 export default function Navbar() {
+  const { user } = useAuthStore();
+
   return (
     <nav className="flex items-center justify-between p-4 text-gray-400">
       <div>
@@ -14,20 +21,24 @@ export default function Navbar() {
         <NavLink href="/property" label="Property" />
       </div>
 
-      <div className=" flex gap-3">
-        <Link
-          href="/contact"
-          className="border-2 border-[#1E3A8A] rounded-md py-1.5 px-3"
-        >
-          Contact Us
-        </Link>
-        <Link
-          href="/login"
-          className="bg-[#1E3A8A] text-white py-1.5 px-6 rounded-md"
-        >
-          Login
-        </Link>
-      </div>
+      {user && <DropdownMenuAvatar />}
+
+      {!user && (
+        <div className=" flex gap-3">
+          <Link
+            href="/contact"
+            className="border-2 border-[#1E3A8A] rounded-md py-1.5 px-3"
+          >
+            Contact Us
+          </Link>
+          <Link
+            href="/login"
+            className="bg-[#1E3A8A] text-white py-1.5 px-6 rounded-md"
+          >
+            Login
+          </Link>
+        </div>
+      )}
     </nav>
   );
 }
