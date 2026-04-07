@@ -1,9 +1,18 @@
+"use client"
+
 import Image from "next/image"
 import Button from "./button"
 import { Check, CheckSquare } from "lucide-react"
+import { useRouter } from "next/navigation";
+
 export default function About() {
+    const router = useRouter()
+
+     const allProperty = () => {
+    router.push("/property");
+  };
     return(
-        <main className="min-h-screen w-full mt-20 ">
+        <main id="about" className="min-h-screen w-full mt-20 ">
             <section className="bg-[#E5E7EB] py-10">
  <div className="text-center">
 <p className="text-[#808080] text-xs">Our Properties</p>
@@ -37,7 +46,7 @@ export default function About() {
 
             </div>
             <div className=" flex items-center justify-center mt-6">
- <Button variant="primary" >
+ <Button variant="primary" onClick={allProperty} >
                 See all our properties
             </Button>
             </div>

@@ -1,14 +1,55 @@
-import Property from "@/app/(public)/property/page";
+"use client";
+
+import { useEffect } from "react";
+import PropertyCard from "@/components/PropertyCard";
+import { usePropertyStore } from "@/store/propertyStore";
+import Button from "./button";
+import { useRouter } from "next/navigation";
 
 export default function Services() {
+  const { properties, loading, error, fetchProperties } = usePropertyStore();
+
+  useEffect(() => {
+    fetchProperties();
+  }, [fetchProperties]);
+
+  const router = useRouter();
+  const goToProperties = () => {
+    router.push("/property");
+  };
+
   return (
-    <div className=" flex items-center justify-center my-15 ">
+    <div id="services" className="flex items-center justify-center my-15">
       <main className="text-center">
         <p className="text-[#808080] text-xs">What we offer</p>
-        <h1 className="text-3xl my-5 font-bold">
-          Featured Listings Just For You
-        </h1>
-        <Property />
+        <h1 className="text-3xl my-5 font-bold">Featured Listings Just For You</h1>
+
+        <div className="flex-1 w-full mb-5">
+          {loading ? (
+            <div className="text-center py-20 bg-white rounded-2xl shadow-sm border border-gray-100">
+              <p className="text-gray-500">Loading properties…</p>
+            </div>
+          ) : error ? (
+            <div className="text-center py-20 bg-white rounded-2xl shadow-sm border border-gray-100">
+              <p className="text-gray-500">{error}</p>
+            </div>
+          ) : properties.length === 0 ? (
+            <div className="text-center py-20 bg-white rounded-2xl shadow-sm border border-gray-100">
+              <p className="text-gray-500">No properties found.</p>
+            </div>
+          ) : (
+            <div className="grid gap-6 grid-cols-1 md:grid-cols-3 lg:grid-cols-3">
+              {properties.map((property) => (
+                <PropertyCard key={property._id} property={property} />
+              ))}
+            </div>
+          )}
+        </div>
+        
+          <Button variant="primary" onClick={goToProperties} >
+            View All 
+          </Button>
+       
       </main>
     </div>
   );
