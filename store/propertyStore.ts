@@ -30,7 +30,7 @@ export const usePropertyStore = create<PropertyState>((set) => ({
       const response = await getProperties();
 
       set({
-        properties: response.properties,
+        properties: response.properties || [],
 
         loading: false,
       });
