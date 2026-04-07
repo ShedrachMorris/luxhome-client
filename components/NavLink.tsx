@@ -13,6 +13,20 @@ export default function NavLink({href, label}: NavLinkProps){
 
   const isActive = pathname === href;
 
+  // For anchor links, use regular anchor tag
+  if (href.startsWith("#")) {
+    return (
+      <a
+        href={href}
+        className={`transition-colors ${
+          isActive ? "text-black font-medium" : "text-gray-400"
+        }`}
+      >
+        {label}
+      </a>
+    );
+  }
+
   return (
     <Link
       href={href}

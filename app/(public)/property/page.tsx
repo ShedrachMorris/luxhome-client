@@ -82,7 +82,7 @@ export default function Properties() {
     );
 
   if (error) return <p className="text-center text-red-500 mt-10">{error}</p>;
-
+console.log("BASE URL:", process.env.NEXT_PUBLIC_API_URL);
   return (
     <div className="bg-[#f0f3f8] min-h-screen w-full pb-20">
       {/* Map Section */}
