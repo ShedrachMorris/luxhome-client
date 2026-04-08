@@ -6,7 +6,7 @@ import FooterbtnWithBack from "../../components/FooterbtnWithBack";
 import PropertyNav from "../../components/PropertyNav";
 
 
-export default function Media() {
+export default function Availability() {
   const [mode, setMode] = useState("available");
   const [availableDates, setAvailableDates] = useState<Date[]>([]);
 
@@ -40,16 +40,17 @@ export default function Media() {
           <div>
             
             <div className="text-sm font-thin text-black leading-relaxed">
-              STEP 02 — MEDIA
+              STEP 04 — AVAILABILITY
             </div>
 
             <h2 className="text-2xl font-thin text-black mt-2 leading-tight">
-              Showcase your <br />
-              space visually
+              Set your
+              <br />
+availability
             </h2>
 
             <div className="text-sm font-thin text-[#b0b0aa] leading-relaxed mt-3">
-              Upload high-quality photos. The first image becomes your cover.
+              Select the dates when your property is available for booking.
             </div>
 
             

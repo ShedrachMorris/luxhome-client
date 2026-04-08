@@ -5,7 +5,7 @@ export default function Property() {
         LUXHOME <span className="text-black font-thin">|</span>{" "}
         <span className="font-thin [word-spacing:3px] text-[#b0b0aa] text-lg">Property Listing</span>
       </h1>
-      <div className="mt-[4%]">
+      {/* <div className="mt-[4%]">
         <div className="flex flex-column items-center">
           <div className="w-10 bg-black h-10 border rounded-full flex items-center justify-center">
             <div className="w-8 h-8 border border-white rounded-full flex items-center justify-center">
@@ -49,7 +49,7 @@ export default function Property() {
           </div>
           <div className="ml-2 text-black font-thin">REVIEW</div>
         </div>
-      </div>
+      </div> */}
     </div>
   );
 }

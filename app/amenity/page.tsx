@@ -1,9 +1,12 @@
 "use client";
-import { useState } from "react";
-import FooterbtnWithBack from "../../components/FooterbtnWithBack";
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import Image from "next/image";
 import PropertyNav from "../../components/PropertyNav";
 
-export default function Media() {
+export default function Amenity() {
+  const router = useRouter();
+
   const [amenities, setAmenities] = useState([
     { name: "WiFi", icon: "📶", selected: false },
     { name: "Pool", icon: "🏊", selected: false },
@@ -14,7 +17,7 @@ export default function Media() {
     { name: "Washer", icon: "🧺", selected: false },
     { name: "Dryer", icon: "🔄", selected: false },
     { name: "Smart TV", icon: "📺", selected: false },
-    { name: "BBQ GRill", icon: "🔥", selected: false },
+    { name: "BBQ Grill", icon: "🔥", selected: false },
     { name: "Beach Access", icon: "🏖️", selected: false },
     { name: "Pet Friendly", icon: "🐾", selected: false },
     { name: "Elevator", icon: "🛗", selected: false },
@@ -22,6 +25,7 @@ export default function Media() {
     { name: "Hot Tub", icon: "🛁", selected: false },
     { name: "EV Charger", icon: "⚡", selected: false },
   ]);
+  const handleBack = () => router.back();
 
   const toggleAmenity = (index: number) => {
     const updated = [...amenities];
@@ -29,12 +33,18 @@ export default function Media() {
     setAmenities(updated);
   };
 
+  const handleContinue = () => {
+    const selected = amenities.filter((item) => item.selected).map((a) => a.name);
+    localStorage.setItem("selectedAmenities", JSON.stringify(selected));
+    router.push("/review");
+  };
+
   return (
     <div className="h-[200vh] bg-[#f7f7f5]">
       <PropertyNav />
 
       <div className="p-10 flex items-center justify-center">
-        <form className="border-[#e0e0dc] border-2 border-t-black border-t-4 bg-white w-full p-20">
+        <form className="border-2 border-[#e0e0dc] border-t-4 border-t-black bg-white w-full p-20">
           <div>
             <div className="text-sm font-thin text-black leading-relaxed">
               STEP 03 — AMENITIES
@@ -55,11 +65,11 @@ export default function Media() {
                   key={index}
                   onClick={() => toggleAmenity(index)}
                   className={`flex items-center justify-between p-4 border rounded-md cursor-pointer transition
-                  ${
-                    item.selected
-                      ? "border-black bg-white"
-                      : "border-[#e0e0dc] bg-[#f7f7f5]"
-                  }`}
+                    ${
+                      item.selected
+                        ? "border-black bg-white"
+                        : "border-[#e0e0dc] bg-[#f7f7f5]"
+                    }`}
                 >
                   <div className="flex items-center gap-3">
                     <span>{item.icon}</span>
@@ -81,7 +91,21 @@ export default function Media() {
             </div>
 
             <div className="grid grid-cols-2 gap-10 mt-20">
-              <FooterbtnWithBack />
+              <hr className="col-span-2 border-t border-[#e0e0dc] mt-10" />
+                              <div className="grid grid-cols-3 gap-10">
+                                  <button onClick={handleBack} type="button" className="border-[0.5px] border-[#b0b0aa] rounded-[3px] py-4 px-6 text-sm font-thin text-[#b0b0aa] hover:bg-[#b0b0aa] hover:bg-white hover:border-black hover:text-black transition-colors duration-300 cursor-pointer">
+                                      <Image src="/backArrow.svg" alt="back arrow" width={30} height={30} className="inline-block mr-2" />
+                                      BACK 
+                                  </button>
+                                  <button type="button" className="border-[0.5px] border-[#b0b0aa] rounded-[3px] py-4 px-6 text-sm font-thin text-[#b0b0aa] hover:bg-[#b0b0aa] hover:bg-white hover:border-black hover:text-black transition-colors duration-300 cursor-pointer">
+                                      SAVE DRAFT 
+                                  </button>
+                                  <button onClick={handleContinue} type="button" className="border-[0.5px] border-[#b0b0aa] rounded-[3px] py-4 px-6 text-sm font-thin text-white bg-black hover:bg-[#b0b0aa] hover:bg-white hover:border-black hover:text-black transition-colors duration-300 cursor-pointer right-0">
+                                      CONTINUE 
+                                  
+                                  </button>
+                                  
+                              </div>
             </div>
           </div>
         </form>
