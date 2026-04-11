@@ -20,8 +20,8 @@ export default function Navbar() {
       </div>
       <div className="flex gap-6 ">
         <NavLink href="/" label="Home" />
-        <NavLink href="#about" label="About" />
-        <NavLink href="#services" label="Services" />
+        <NavLink href="/#about" label="About" />
+        <NavLink href="/#services" label="Services" />
         <NavLink href="/property" label="Property" />
       </div>
 
