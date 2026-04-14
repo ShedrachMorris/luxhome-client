@@ -19,12 +19,12 @@ export default function Services() {
   };
 
   return (
-    <div id="services" className="flex items-center justify-center my-15">
-      <main className="text-center">
-        <p className="text-[#808080] text-xs">What we offer</p>
+    <div id="services" className="px-4 md:px-8 max-w-7xl mx-auto my-16">
+      <main className="text-center w-full">
+        <p className="text-[#808080] text-xs uppercase tracking-wider font-semibold">What we offer</p>
         <h1 className="text-3xl my-5 font-bold">Featured Listings Just For You</h1>
 
-        <div className="flex-1 w-full mb-5">
+        <div className="w-full mb-8 mt-10">
           {loading ? (
             <div className="text-center py-20 bg-white rounded-2xl shadow-sm border border-gray-100">
               <p className="text-gray-500">Loading properties…</p>
