@@ -177,11 +177,21 @@ export default function PropertyDetails({ params }: Props) {
                 </p></div>
 
                 
-                <div className="flex gap-3 flex-wrap my-3">
-                  <button onClick={handleAuthAction} className="rounded-md bg-[#1E3A8A] px-6 py-3 text-sm font-semibold text-white transition hover:bg-blue-900 w-full sm:w-auto">
+              <div className="flex gap-3 flex-wrap my-3">
+                  <button onClick={() => {
+                    if (!user) {
+                      router.push("/signup");
+                    } else {
+                      router.push(`/booking/${property._id}`);
+                    }
+                  }} className="rounded-md bg-[#1E3A8A] px-6 py-3 text-sm font-semibold text-white transition hover:bg-blue-900 w-full sm:w-auto">
                     Book Inspection
                   </button>
-                  <button onClick={handleAuthAction} className="rounded-md border border-slate-200 bg-blue-100 px-6 py-3 text-sm font-semibold text-slate-900 transition hover:bg-slate-50 w-full sm:w-auto">
+                  <button onClick={() => {
+                    if (!user) {
+                      router.push("/signup");
+                    }
+                  }} className="rounded-md border border-slate-200 bg-blue-100 px-6 py-3 text-sm font-semibold text-slate-900 transition hover:bg-slate-50 w-full sm:w-auto">
                     Request Details
                   </button>
                   <p className="mt-2 text-xs text-slate-500">Secure this property by scheduling a viewing today.</p>
