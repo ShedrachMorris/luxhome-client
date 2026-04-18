@@ -86,19 +86,19 @@ export default function PropertyDetails({ params }: Props) {
 
   return (
     <div className="max-w-7xl mx-auto px-6 py-10">
-      <div className="mb-8  ">
-        <div className="flex justify-between">
+      <div className="mb-8">
+        <div className="flex flex-col md:flex-row md:justify-between items-start md:items-center gap-4">
           <div>
-             <h1 className="text-4xl font-semibold tracking-tight text-slate-900">
+             <h1 className="text-3xl md:text-4xl font-semibold tracking-tight text-slate-900">
               {property.title}
             </h1>
-            <p className="text-sm uppercase tracking-[0.24em] text-slate-500 mb-4">
+            <p className="text-sm uppercase tracking-[0.24em] text-slate-500 mt-2 md:mb-4">
               {property.location}
             </p>
             
           </div>
 
-          <div className="flex flex-wrap gap-3 items-center">
+          <div className="flex flex-wrap gap-3 items-center w-full md:w-auto mt-2 md:mt-0">
             <button className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-blue-100 px-4 py-2 text-sm font-medium text-slate-700 transition hover:border-slate-300 hover:bg-slate-50">
               <Share2 size={16} /> Share
             </button>
@@ -116,18 +116,18 @@ export default function PropertyDetails({ params }: Props) {
       <div className="grid gap-6 xl:grid-cols-[2fr_1fr]">
         <div className="space-y-6">
           <div className="grid gap-4 grid-cols-1">
-            <div className="rounded-[30px] overflow-hidden bg-slate-100 flex justify-center items-center">
+            <div className="rounded-3xl overflow-hidden bg-slate-100 flex justify-center items-center relative aspect-video md:aspect-auto md:min-h-[400px]">
               <img
                 src={property.images?.[0]?.url}
                 alt={property.title}
-                className="w-full h-full min-h-105 object-cover"
+                className="w-full h-full min-h-[300px] md:min-h-[400px] object-cover"
               />
             </div>
-            <div className="grid gap-4 lg:grid-cols-3">
+            <div className="grid gap-4 grid-cols-2 lg:grid-cols-3">
               {galleryImages.map((image, index) => (
                 <div
                   key={image._id}
-                  className="overflow-hidden rounded-3xl bg-slate-100 h-51">
+                  className="overflow-hidden rounded-2xl md:rounded-3xl bg-slate-100 h-48 md:h-52 relative">
                   <img
                     src={image.url}
                     alt={`${property.title} gallery ${index + 1}`}
@@ -137,54 +137,64 @@ export default function PropertyDetails({ params }: Props) {
               ))}
             </div>
           </div>
-          <section className="flex justify-between gap-6">
-<div className="flex justify-between  w-1/2 rounded-md border border-slate-200 h-30">
-              <div className="  p-4 text-center ">
+          <section className="flex flex-col lg:flex-row gap-6">
+<div className="flex flex-wrap sm:flex-nowrap justify-between w-full lg:w-3/5 rounded-md border border-slate-200">
+              <div className=" w-1/2 sm:w-1/4 p-4 text-center ">
                 <div className="mx-auto mb-2 inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-slate-100 text-slate-700">
                   <Bed size={18} />
                 </div>
                 <p className="text-sm text-slate-500">Bedrooms</p>
-                <p className="mt-1 font-semibold text-slate-900">{property.bedrooms} bedrooms</p>
+                <p className="mt-1 font-semibold text-slate-900">{property.bedrooms} beds</p>
               </div>
-              <div className=" p-4 text-center ">
+              <div className=" w-1/2 sm:w-1/4 p-4 text-center ">
                 <div className="mx-auto mb-2 inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-slate-100 text-slate-700">
                   <Bath size={18} />
                 </div>
                 <p className="text-sm text-slate-500">Bathrooms</p>
-                <p className="mt-1 font-semibold text-slate-900">{property.bathrooms} bathrooms</p>
+                <p className="mt-1 font-semibold text-slate-900">{property.bathrooms} baths</p>
               </div>
-              <div className=" p-4 text-center">
+              <div className=" w-1/2 sm:w-1/4 p-4 text-center">
                 <div className="mx-auto mb-2 inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-slate-100 text-slate-700">
                   <Users size={18} />
                 </div>
                 <p className="text-sm text-slate-500">Guests</p>
-                <p className="mt-1 font-semibold text-slate-900">Up to {property.maxGuests} guests</p>
+                <p className="mt-1 font-semibold text-slate-900">Up to {property.maxGuests}</p>
               </div>
-              <div className=" p-4 text-center ">
+              <div className=" w-1/2 sm:w-1/4 p-4 text-center ">
                 <div className="mx-auto mb-2 inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-slate-100 text-slate-700">
                   <Maximize size={18} />
                 </div>
                 <p className="text-sm text-slate-500">Square ft</p>
-                <p className="mt-1 font-semibold text-slate-900">{property.squareFeet} Sq Ft</p>
+                <p className="mt-1 font-semibold text-slate-900">{property.squareFeet}</p>
               </div>
             </div>
             
-            <div className="space-y-5 rounded-md border border-slate-200 w-1/2 p-4">
+            <div className="space-y-4 rounded-md border border-slate-200 w-full lg:w-2/5 p-5">
               
                 <p className="text-slate-500">Price</p>
-          <div><p className="text-2xl font-semibold text-slate-900 mt-3">
+          <div><p className="text-2xl font-semibold text-slate-900 mt-2">
                   ₦{property.price.toLocaleString()}
                 </p></div>
 
                 
-                <div className="flex gap-3 flex-wrap my-3">
-                  <button onClick={handleAuthAction} className="rounded-md bg-[#1E3A8A] px-6 py-3 text-sm font-semibold text-white transition hover:bg-blue-900">
+              <div className="flex gap-3 flex-wrap my-3">
+                  <button onClick={() => {
+                    if (!user) {
+                      router.push("/signup");
+                    } else {
+                      router.push(`/booking/${property._id}`);
+                    }
+                  }} className="rounded-md bg-[#1E3A8A] px-6 py-3 text-sm font-semibold text-white transition hover:bg-blue-900 w-full sm:w-auto">
                     Book Inspection
                   </button>
-                  <button onClick={handleAuthAction} className="rounded-md border border-slate-200 bg-blue-100 px-6 py-3 text-sm font-semibold text-slate-900 transition hover:bg-slate-50">
+                  <button onClick={() => {
+                    if (!user) {
+                      router.push("/signup");
+                    }
+                  }} className="rounded-md border border-slate-200 bg-blue-100 px-6 py-3 text-sm font-semibold text-slate-900 transition hover:bg-slate-50 w-full sm:w-auto">
                     Request Details
                   </button>
-                  <p className="mt-4 text-xs text-slate-500">Secure this property by scheduling a viewing today.</p>
+                  <p className="mt-2 text-xs text-slate-500">Secure this property by scheduling a viewing today.</p>
                 </div>
             
               
@@ -195,24 +205,19 @@ export default function PropertyDetails({ params }: Props) {
               <p className="mt- leading-7">{property.description}</p>
             </section>
 
-             <section className=" p-6 flex justify-between items-center w-1/2 ">
-              <div className="h-20 w-20 rounded-full bg-[#1E3A8A] text-white grid place-items-center text-sm font-semibold">
+             <section className=" p-5 sm:p-6 flex flex-col sm:flex-row justify-between items-start sm:items-center w-full md:w-2/3 max-w-2xl gap-4 border border-slate-100 rounded-2xl bg-slate-50 ">
+              <div className="flex items-center gap-4">
+                <div className="h-16 w-16 sm:h-20 sm:w-20 shrink-0 rounded-full bg-[#1E3A8A] text-white flex items-center justify-center text-sm font-semibold">
                     {ownerName.slice(0, 2).toUpperCase()}
-                  </div>
-                  <div>
-                  
-                  <p className="mt-2 text-lg font-semibold text-bold">Hosted by {ownerName}</p>
+                </div>
+                <div>
+                  <p className="mt-1 text-lg font-semibold text-slate-900">Hosted by {ownerName}</p>
                   <p className="text-sm text-slate-500">3 years hosting</p>
                 </div>
-              
-                
-               
-                  
-                  <button onClick={handleAuthAction} className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-900 transition hover:bg-slate-50">
-                    Message host
-                  </button>
-                
-              
+              </div>
+              <button onClick={handleAuthAction} className="rounded-full border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-900 transition hover:bg-slate-100 w-full sm:w-auto">
+                Message host
+              </button>
             </section>
           
 
@@ -240,7 +245,7 @@ export default function PropertyDetails({ params }: Props) {
             <div className="px-6 py-5 ">
               <p className=" font-bold tracking-[0.24em] ">Map</p>
             </div>
-            <div className="h-105">
+            <div className="h-[300px] md:h-[400px]">
               <MapWrapper properties={[property]} />
             </div>
           </section>
@@ -248,14 +253,14 @@ export default function PropertyDetails({ params }: Props) {
           <section className="">
             <h2 className="text-xl font-semibold text-slate-900 mb-5">Additional gallery</h2>
             <div className="grid gap-4 lg:grid-cols-[2fr_1fr]">
-              <div className="relative overflow-hidden rounded-md bg-slate-100 min-h-105">
+              <div className="relative overflow-hidden rounded-md bg-slate-100 min-h-[300px] lg:min-h-[400px]">
                 <Image src="/house.png" alt="house1" fill className="object-cover" />
               </div>
-              <div className="grid gap-4">
-                <div className="relative overflow-hidden rounded-md bg-slate-100 min-h-48">
+              <div className="grid gap-4 grid-cols-2 lg:grid-cols-1">
+                <div className="relative overflow-hidden rounded-md bg-slate-100 h-48 lg:h-full lg:min-h-0">
                   <Image src="/house2.jpg" alt="house2" fill className="object-cover" />
                 </div>
-                <div className="relative overflow-hidden rounded-md bg-slate-100 min-h-48">
+                <div className="relative overflow-hidden rounded-md bg-slate-100 h-48 lg:h-full lg:min-h-0">
                   <Image src="/house3.jpg" alt="house3" fill className="object-cover" />
                 </div>
               </div>

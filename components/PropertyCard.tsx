@@ -19,7 +19,7 @@ return(
 <img
 src={property.images?.[0]?.url}
 alt={property.title}
-className="w-full h-55 object-cover"
+className="w-full h-56 object-cover"
 />
 
 <span className="absolute top-3 left-3 bg-blue-600 text-white text-xs px-3 py-1 rounded">
@@ -42,7 +42,7 @@ Rent
 {property.location}
 </p>
 
-<div className="flex gap-4 text-gray-500 text-sm mt-3">
+<div className="flex flex-wrap gap-4 text-gray-500 text-sm mt-3">
 
 <div className="flex items-center gap-1">
 <Bed size={16}/>

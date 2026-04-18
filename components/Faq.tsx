@@ -27,8 +27,8 @@ const Faq = () => {
   };
 
   
-  return  (<div className="max-w-2xl mx-auto my-10 ">
-      <h2 className="text-center text-[#808080] uppercase mb-2">FAQ</h2>
+  return  (<div className="max-w-3xl mx-auto my-16 px-4">
+      <h2 className="text-center text-[#808080] uppercase mb-2 text-sm font-semibold tracking-wider">FAQ</h2>
       <h1 className="text-3xl font-bold text-center mb-6">
         Frequently Asked Questions
       </h1>
