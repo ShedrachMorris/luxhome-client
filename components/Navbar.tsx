@@ -37,12 +37,6 @@ export default function Navbar() {
         ) : (
           <>
             <Link
-              href="/contact"
-              className="border-2 border-[#1E3A8A] rounded-md py-1.5 px-3 whitespace-nowrap"
-            >
-              Contact Us
-            </Link>
-            <Link
               href="/login"
               className="bg-[#1E3A8A] text-white py-1.5 px-6 rounded-md whitespace-nowrap"
             >
@@ -73,13 +67,7 @@ export default function Navbar() {
           
           {!user && (
             <div className="flex flex-col gap-3 mt-4 pt-4 border-t border-gray-100">
-              <Link
-                href="/contact"
-                onClick={() => setIsMenuOpen(false)}
-                className="border-2 border-[#1E3A8A] text-[#1E3A8A] font-medium text-center rounded-md py-2 px-3"
-              >
-                Contact Us
-              </Link>
+              
               <Link
                 href="/login"
                 onClick={() => setIsMenuOpen(false)}
