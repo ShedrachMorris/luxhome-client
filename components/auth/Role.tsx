@@ -2,6 +2,7 @@
 
 import { useAuthStore } from "@/store/authStore";
 import { User, ShieldCheck } from "lucide-react";
+import { toast } from "sonner";
 
 export default function Role() {
   const { setRole, loading, error, clearError } = useAuthStore();
@@ -9,8 +10,13 @@ export default function Role() {
   const handleSelect = async (role: "renter" | "host") => {
     try {
       await setRole({ role });
-    } catch (err) {
-      console.error(err);
+      toast.success("Role Selected", {
+        description: `You are now set up as a ${role}.`,
+      });
+    } catch (err: any) {
+      toast.error("Selection Failed", {
+        description: err.response?.data?.message || "Could not save your role choice.",
+      });
     }
   };
 
@@ -20,12 +26,6 @@ export default function Role() {
         <h1 className="text-3xl font-semibold tracking-tight text-slate-900">Choose your role</h1>
         <p className="text-sm text-slate-500">How do you plan to use LuxHome?</p>
       </div>
-
-      {error && (
-        <div className="rounded-xl bg-red-50 p-4 text-sm text-red-600 border border-red-100 animate-in fade-in slide-in-from-top-1">
-          {error}
-        </div>
-      )}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <button

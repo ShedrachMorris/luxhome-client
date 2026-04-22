@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useAuthStore } from "@/store/authStore";
+import { toast } from "sonner";
 
 export default function Verify() {
   const { verify, email, loading, error, clearError, setStep } = useAuthStore();
@@ -12,8 +13,13 @@ export default function Verify() {
     if (!email) return;
     try {
       await verify({ email, code: code.trim() });
-    } catch (err) {
-      console.error(err);
+      toast.success("Email Verified", {
+        description: "Welcome to LuxHomes! Your account is now verified.",
+      });
+    } catch (err: any) {
+      toast.error("Verification Failed", {
+        description: err.response?.data?.message || "The code you entered is invalid or expired.",
+      });
     }
   };
 
@@ -25,12 +31,6 @@ export default function Verify() {
           We've sent a 6-digit code to <span className="font-semibold text-slate-900">{email}</span>.
         </p>
       </div>
-
-      {error && (
-        <div className="rounded-xl bg-red-50 p-4 text-sm text-red-600 border border-red-100 italic animate-in fade-in slide-in-from-top-1">
-          {error}
-        </div>
-      )}
 
       <form className="space-y-4" onSubmit={handleSubmit}>
         <div>

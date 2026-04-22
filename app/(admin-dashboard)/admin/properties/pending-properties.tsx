@@ -13,7 +13,7 @@ export default function PendingProperties() {
   }, [fetchProperties, fetchStats]);
 
   return (
-    <div className="p-6">
+    <div>
       <PropertyTable status="pending" />
     </div>
   );

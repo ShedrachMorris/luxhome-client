@@ -4,6 +4,7 @@ import { useState, useRef } from "react";
 import { useAuthStore } from "@/store/authStore";
 import { Camera, Plus } from "lucide-react";
 import Image from "next/image";
+import { toast } from "sonner";
 
 export default function Profile() {
   const { completeProfile, loading, error, clearError, user } = useAuthStore();
@@ -33,8 +34,13 @@ export default function Profile() {
         ...formData,
         avatar: avatar || undefined,
       });
-    } catch (err) {
-      console.error(err);
+      toast.success("Profile Completed", {
+        description: "Your account is fully set up. Welcome to the community!",
+      });
+    } catch (err: any) {
+      toast.error("Profile Error", {
+        description: err.response?.data?.message || "Something went wrong while completing your profile.",
+      });
     }
   };
 
@@ -44,12 +50,6 @@ export default function Profile() {
         <h1 className="text-3xl font-semibold tracking-tight text-slate-900">Complete profile</h1>
         <p className="text-sm text-slate-500">Tell us a bit more about yourself.</p>
       </div>
-
-      {error && (
-        <div className="rounded-xl bg-red-50 p-4 text-sm text-red-600 border border-red-100 animate-in fade-in slide-in-from-top-1">
-          {error}
-        </div>
-      )}
 
       <form className="space-y-6" onSubmit={handleSubmit}>
         <div className="flex flex-col items-center justify-center gap-4">

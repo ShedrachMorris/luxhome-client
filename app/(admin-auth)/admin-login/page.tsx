@@ -7,12 +7,12 @@ import { AuthInput } from "@/components/ui/input";
 import { AdminLabel } from "@/components/ui/label";
 import { useAuthStore } from "@/store/admin-auth-store";
 import adminAxios from "@/api/adminAxios";
+import { toast } from "sonner";
 
 export default function page() {
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
 
   const router = useRouter();
   const { login, fetchCurrentUser } = useAuthStore();
@@ -20,7 +20,6 @@ export default function page() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    setError("");
 
     try {
       const response = await adminAxios.post("/auth/login", {
@@ -37,6 +36,10 @@ export default function page() {
         login(userData, token);
         await fetchCurrentUser();
 
+        toast.success("Admin Access Granted", {
+          description: "Welcome to the LuxHomes control center.",
+        });
+
         router.push("/admin/overview");
         router.refresh();
       }
@@ -44,7 +47,9 @@ export default function page() {
       const message =
         err.response?.data?.message ||
         "Login failed. Please check your credentials.";
-      setError(message);
+      toast.error("Admin Login Failed", {
+        description: message,
+      });
     } finally {
       setLoading(false);
     }
@@ -88,8 +93,6 @@ export default function page() {
             />
           </div>
         </div>
-
-        {error && <p className="text-red-600 text-sm text-center">{error}</p>}
 
         <Button
           type="submit"

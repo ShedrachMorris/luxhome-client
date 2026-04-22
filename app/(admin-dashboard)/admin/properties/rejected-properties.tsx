@@ -13,7 +13,7 @@ export default function RejectedProperties() {
   }, [fetchProperties, fetchStats]);
 
   return (
-    <div className="p-6">
+    <div>
       <PropertyTable status="rejected" />
     </div>
   );
