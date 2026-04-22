@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState, useEffect } from "react";
 import { useAuthStore } from "@/store/authStore";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 
 export default function Login() {
   const { login, loading, error, clearError, accessToken } = useAuthStore();
@@ -25,8 +26,13 @@ export default function Login() {
     e.preventDefault();
     try {
       await login(formData);
-    } catch (err) {
-      console.error(err);
+      toast.success("Welcome Back", {
+        description: "You have successfully logged in.",
+      });
+    } catch (err: any) {
+      toast.error("Login Failed", {
+        description: err.response?.data?.message || "Invalid username or password.",
+      });
     }
   };
 
@@ -41,12 +47,6 @@ export default function Login() {
         </div>
 
         <div className="mt-8 space-y-4">
-          {error && (
-            <div className="rounded-xl bg-red-50 p-4 text-sm text-red-600 border border-red-100 animate-in fade-in slide-in-from-top-1">
-              {error}
-            </div>
-          )}
-
           <form className="space-y-4" onSubmit={handleSubmit}>
             <div>
               <label

@@ -65,7 +65,9 @@ export default function CreatePropertySheet({
 
     try {
       await createProperty(data);
-      toast.success("Property created successfully!");
+      toast.success("Listing Created", {
+        description: "Your property has been submitted and is pending review.",
+      });
       onOpenChange(false);
       setForm({
         title: "",
@@ -78,8 +80,10 @@ export default function CreatePropertySheet({
         features: "",
       });
       setImages([]);
-    } catch (err) {
-      toast.error("Failed to create property");
+    } catch (err: any) {
+      toast.error("Creation Failed", {
+        description: err.response?.data?.message || "An error occurred while creating your property listing.",
+      });
     } finally {
       setLoading(false);
     }

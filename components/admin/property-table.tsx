@@ -19,12 +19,44 @@ import {
 } from "@/components/ui/sheet";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Switch } from "@/components/ui/switch";
-import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogFooter,
+  DialogDescription,
+} from "@/components/ui/dialog";
 import { useAdminPropertyStore } from "@/store/admin-property-store";
 import Image from "next/image";
-import { Building2 } from "lucide-react";
+import {
+  Building2,
+  Trash2,
+  CheckCircle2,
+  XCircle,
+  Eye,
+  MoreHorizontal,
+  MapPin,
+  Calendar,
+  User as UserIcon,
+  Briefcase,
+  Phone,
+  Mail,
+  Info,
+  Loader2,
+} from "lucide-react";
 import { Label } from "../ui/label";
+import { toast } from "sonner";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Textarea } from "../ui/textarea";
 
 interface PropertyTableProps {
   status?: "pending" | "verified" | "rejected" | "draft";
@@ -32,10 +64,15 @@ interface PropertyTableProps {
 }
 
 export default function PropertyTable({ status, title }: PropertyTableProps) {
-  const { properties, loading, updatePropertyStatus } = useAdminPropertyStore();
+  const { properties, loading, updatePropertyStatus, deleteProperty } =
+    useAdminPropertyStore();
   const [selectedProperty, setSelectedProperty] = useState<any>(null);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
-  const [enlargedImage, setEnlargedImage] = useState<string | null>(null);
+  const [rejectionReason, setRejectionReason] = useState("");
+  const [isRejectionDialogOpen, setIsRejectionDialogOpen] = useState(false);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [propertyToDelete, setPropertyToDelete] = useState<string | null>(null);
+  const [loadingAction, setLoadingAction] = useState<string | null>(null);
 
   const filteredProperties = status
     ? properties.filter((p) => p.status === status)
@@ -43,13 +80,54 @@ export default function PropertyTable({ status, title }: PropertyTableProps) {
 
   const handleStatusChange = async (
     id: string,
-    newStatus: "pending" | "verified" | "rejected",
+    newStatus: "verified" | "rejected",
+    reason?: string,
   ) => {
+    setLoadingAction(newStatus);
     try {
-      await updatePropertyStatus(id, newStatus as "verified" | "rejected");
-      // await get().fetchProperties();
-    } catch (err) {
-      console.error("Failed to update status", err);
+      await updatePropertyStatus(id, newStatus, reason);
+      toast.success(
+        `Listing ${newStatus === "verified" ? "Approved" : "Rejected"}`,
+        {
+          description: `The property "${selectedProperty?.title}" has been successfully ${newStatus}.`,
+        },
+      );
+      if (newStatus === "rejected") {
+        setIsRejectionDialogOpen(false);
+        setRejectionReason("");
+      }
+      setIsSheetOpen(false);
+    } catch (err: any) {
+      toast.error("Update Failed", {
+        description:
+          err.response?.data?.message ||
+          "Could not update the property status.",
+      });
+    } finally {
+      setLoadingAction(null);
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!propertyToDelete) return;
+    setLoadingAction("delete");
+    try {
+      await deleteProperty(propertyToDelete);
+      toast.success("Listing Deleted", {
+        description:
+          "The property has been permanently removed from the database.",
+      });
+      setIsDeleteDialogOpen(false);
+      setPropertyToDelete(null);
+      setIsSheetOpen(false);
+    } catch (err: any) {
+      toast.error("Deletion Failed", {
+        description:
+          err.response?.data?.message ||
+          "An error occurred while deleting the property.",
+      });
+    } finally {
+      setLoadingAction(null);
     }
   };
 
@@ -79,44 +157,55 @@ export default function PropertyTable({ status, title }: PropertyTableProps) {
           </p>
         </div>
 
-        <div className="rounded-md border border-gray-300 shadow-2xl">
+        <div className="rounded-xl border border-gray-200 bg-white shadow-sm overflow-hidden">
           <Table>
-            <TableHeader>
+            <TableHeader className="bg-gray-50/50">
               <TableRow>
-                <TableHead>Title</TableHead>
-                <TableHead>Description</TableHead>
+                <TableHead className="w-[250px]">Property</TableHead>
                 <TableHead>Price</TableHead>
                 <TableHead>Status</TableHead>
-                <TableHead className="text-right">Location</TableHead>
+                <TableHead>Location</TableHead>
+                <TableHead>Owner</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {filteredProperties.length === 0 ? (
                 <TableRow>
                   <TableCell
-                    colSpan={5}
-                    className="text-center py-8 text-gray-500"
+                    colSpan={6}
+                    className="text-center py-12 text-gray-500"
                   >
-                    No properties found
+                    <div className="flex flex-col items-center gap-2">
+                      <Building2 className="h-8 w-8 text-gray-300" />
+                      <p>No properties found in this category</p>
+                    </div>
                   </TableCell>
                 </TableRow>
               ) : (
                 filteredProperties.map((property) => (
                   <TableRow
                     key={property._id}
-                    className="cursor-pointer hover:bg-muted/50"
+                    className="group cursor-pointer hover:bg-gray-50/50 transition-colors"
                     onClick={() => {
                       setSelectedProperty(property);
                       setIsSheetOpen(true);
                     }}
                   >
-                    <TableCell className="font-medium">
-                      {property.title}
+                    <TableCell>
+                      <div className="flex flex-col gap-1">
+                        <span className="font-semibold text-gray-900 line-clamp-1">
+                          {property.title}
+                        </span>
+                        <span className="text-xs text-gray-500 flex items-center gap-1">
+                          <Calendar className="h-3 w-3" />
+                          {new Date(property.createdAt).toLocaleDateString()}
+                        </span>
+                      </div>
                     </TableCell>
-                    <TableCell className="max-w-[300px] truncate">
-                      {property.description}
+                    <TableCell className="font-medium text-primary-color">
+                      ₦{property.price.toLocaleString()}
                     </TableCell>
-                    <TableCell>₦{property.price.toLocaleString()}</TableCell>
                     <TableCell>
                       <Badge
                         variant={
@@ -128,12 +217,141 @@ export default function PropertyTable({ status, title }: PropertyTableProps) {
                                 ? "destructive"
                                 : "outline"
                         }
+                        className="capitalize font-medium"
                       >
                         {property.status}
                       </Badge>
                     </TableCell>
-                    <TableCell className="max-w-[100px] text-right truncate">
-                      {property.location}
+                    <TableCell className="max-w-[150px]">
+                      <div className="flex items-center gap-1 text-gray-600">
+                        <MapPin className="h-3 w-3 shrink-0" />
+                        <span className="truncate text-sm">
+                          {property.location}
+                        </span>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-2">
+                        <Avatar className="h-7 w-7 border">
+                          <AvatarImage src={property.owner?.avatar} />
+                          <AvatarFallback className="text-[10px]">
+                            {getInitials(property.owner?.username || "U")}
+                          </AvatarFallback>
+                        </Avatar>
+                        <span className="text-sm text-gray-700 truncate max-w-[100px]">
+                          {property.owner?.username}
+                        </span>
+                      </div>
+                    </TableCell>
+                    <TableCell
+                      className="text-right"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <div className="flex justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8 text-gray-500 hover:text-primary-color"
+                          onClick={() => {
+                            setSelectedProperty(property);
+                            setIsSheetOpen(true);
+                          }}
+                        >
+                          <Eye className="h-4 w-4" />
+                        </Button>
+
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8 text-gray-500 hover:text-gray-900"
+                            >
+                              <MoreHorizontal className="h-4 w-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end" className="w-48">
+                            <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                            <DropdownMenuSeparator />
+
+                            {property.status === "pending" && (
+                              <>
+                                <DropdownMenuItem
+                                  className="text-green-600 focus:text-green-600"
+                                  disabled={!!loadingAction}
+                                  onClick={() =>
+                                    handleStatusChange(property._id, "verified")
+                                  }
+                                >
+                                  {loadingAction === "verified" &&
+                                  property._id === selectedProperty?._id ? (
+                                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                  ) : (
+                                    <CheckCircle2 className="mr-2 h-4 w-4" />
+                                  )}
+                                  Approve Property
+                                </DropdownMenuItem>
+                                <DropdownMenuItem
+                                  className="text-amber-600 focus:text-amber-600"
+                                  disabled={!!loadingAction}
+                                  onClick={() => {
+                                    setSelectedProperty(property);
+                                    setIsRejectionDialogOpen(true);
+                                  }}
+                                >
+                                  <XCircle className="mr-2 h-4 w-4" />
+                                  Reject Property
+                                </DropdownMenuItem>
+                              </>
+                            )}
+
+                            {property.status === "verified" && (
+                              <DropdownMenuItem
+                                className="text-amber-600 focus:text-amber-600"
+                                disabled={!!loadingAction}
+                                onClick={() => {
+                                  setSelectedProperty(property);
+                                  setIsRejectionDialogOpen(true);
+                                }}
+                              >
+                                <XCircle className="mr-2 h-4 w-4" />
+                                Revoke Approval
+                              </DropdownMenuItem>
+                            )}
+
+                            {property.status === "rejected" && (
+                              <DropdownMenuItem
+                                className="text-green-600 focus:text-green-600"
+                                disabled={!!loadingAction}
+                                onClick={() =>
+                                  handleStatusChange(property._id, "verified")
+                                }
+                              >
+                                {loadingAction === "verified" &&
+                                property._id === selectedProperty?._id ? (
+                                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                ) : (
+                                  <CheckCircle2 className="mr-2 h-4 w-4" />
+                                )}
+                                Approve Now
+                              </DropdownMenuItem>
+                            )}
+
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem
+                              className="text-red-600 focus:text-red-600"
+                              disabled={!!loadingAction}
+                              onClick={() => {
+                                setPropertyToDelete(property._id);
+                                setIsDeleteDialogOpen(true);
+                              }}
+                            >
+                              <Trash2 className="mr-2 h-4 w-4" />
+                              Delete Property
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </div>
                     </TableCell>
                   </TableRow>
                 ))
@@ -143,107 +361,25 @@ export default function PropertyTable({ status, title }: PropertyTableProps) {
         </div>
       </div>
 
+      {/* Property Details Sheet */}
       <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
-        <SheetContent className="w-full sm:min-w-[50%] sm:max-w-[50%] overflow-y-auto px-[10px]">
-          <SheetHeader>
-            <SheetTitle className="text-primary-color flex items-center gap-[5px]">
-              <Building2 /> Property Details
-            </SheetTitle>
-          </SheetHeader>
-
+        <SheetContent className="w-full sm:min-w-[600px] sm:max-w-[700px] overflow-y-auto p-0">
           {selectedProperty && (
-            <div className="space-y-6 mt-6">
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-[20px] w-full">
-                {selectedProperty.owner.username && (
-                  <div className="space-y-[10px]">
-                    <Label>Username</Label>
-
-                    <div className="flex items-center gap-[10px]">
-                      <Avatar>
-                        <AvatarImage src={selectedProperty.owner.avatar} />
-                        <AvatarFallback>
-                          {getInitials(selectedProperty.owner.username)}
-                        </AvatarFallback>
-                      </Avatar>
-
-                      <p>{selectedProperty.owner.username}</p>
-                    </div>
+            <div className="flex flex-col h-full">
+              <div className="relative h-64 w-full bg-gray-100">
+                {selectedProperty.images?.[0] ? (
+                  <Image
+                    src={selectedProperty.images[0].url}
+                    alt={selectedProperty.title}
+                    fill
+                    className="object-cover"
+                  />
+                ) : (
+                  <div className="flex items-center justify-center h-full">
+                    <Building2 className="h-12 w-12 text-gray-300" />
                   </div>
                 )}
-
-                {selectedProperty.owner.email && (
-                  <div className="space-y-[10px]">
-                    <Label> Email</Label>
-
-                    <p>{selectedProperty.owner.email}</p>
-                  </div>
-                )}
-
-                {selectedProperty.owner.businessName && (
-                  <div className="space-y-[10px]">
-                    <Label> Business Name</Label>
-                    <p>{selectedProperty.owner.businessName}</p>
-                  </div>
-                )}
-
-                {selectedProperty.owner.phone && (
-                  <div className="space-y-[10px]">
-                    <Label>Phone Number</Label>
-                    <p>{selectedProperty.owner.phone}</p>
-                  </div>
-                )}
-              </div>
-
-              <div>
-                <h3 className="font-medium mb-3">Images</h3>
-                <div className="grid grid-cols-2 gap-4  w-full overflow-x-scroll">
-                  {selectedProperty.images?.map((img: any, index: number) => (
-                    <Dialog key={index}>
-                      <DialogTrigger asChild>
-                        <div
-                          className="relative aspect-video rounded-lg overflow-hidden  cursor-zoom-in hover:scale-[1.02] transition-transform"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          <Image
-                            src={img.url}
-                            alt={selectedProperty.title}
-                            fill
-                            className="object-cover"
-                          />
-                        </div>
-                      </DialogTrigger>
-                      <DialogContent className=" sm:max-w-[600px]  p-0 overflow-hidden">
-                        <div className="relative  w-[600px]  h-[600px]">
-                          <Image
-                            src={img.url}
-                            alt={selectedProperty.title}
-                            fill
-                            className="object-contain"
-                          />
-                        </div>
-                      </DialogContent>
-                    </Dialog>
-                  ))}
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <p className="text-sm text-gray-500">Title</p>
-                  <p className="font-medium">{selectedProperty.title}</p>
-                </div>
-                <div>
-                  <p className="text-sm text-gray-500">Price</p>
-                  <p className="font-medium">
-                    ₦{selectedProperty.price.toLocaleString()}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-sm text-gray-500">Location</p>
-                  <p>{selectedProperty.location}</p>
-                </div>
-                <div>
-                  <p className="text-sm text-gray-500">Current Status</p>
+                {/* <div className="absolute top-4 left-4 mb">
                   <Badge
                     variant={
                       selectedProperty.status === "verified"
@@ -252,97 +388,345 @@ export default function PropertyTable({ status, title }: PropertyTableProps) {
                           ? "pending"
                           : "destructive"
                     }
+                    className="shadow-lg px-3 py-1 text-xs uppercase tracking-wider"
                   >
                     {selectedProperty.status}
                   </Badge>
-                </div>
+                </div> */}
+                <Button
+                  variant="secondary"
+                  size="icon"
+                  className="absolute top-4 right-4 rounded-full bg-white/80 backdrop-blur-sm hover:bg-white"
+                  onClick={() => setIsSheetOpen(false)}
+                >
+                  <XCircle className="h-5 w-5" />
+                </Button>
               </div>
 
-              <div>
-                <p className="text-sm text-gray-500">Description</p>
-                <p className="text-gray-700 leading-relaxed">
-                  {selectedProperty.description}
-                </p>
-              </div>
-
-              <div className="space-y-[10px]">
-                <Label>Features</Label>
-
-                <div className="grid grid-cols-3 sm:grid-cols-3">
-                  {selectedProperty.features.map((item: [], i: any) => (
-                    <span
-                      key={i}
-                      className="w-fit border border-gray-300 p-[8px] rounded-full flex justify-center items-center"
-                    >
-                      {item}{" "}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              <div className="grid grid-cols-3 gap-4">
-                <div>
-                  <p className="text-sm text-gray-500">Bedrooms</p>
-                  <p className="font-medium">{selectedProperty.bedrooms}</p>
-                </div>
-                <div>
-                  <p className="text-sm text-gray-500">Bathrooms</p>
-                  <p className="font-medium">{selectedProperty.bathrooms}</p>
-                </div>
-                <div>
-                  <p className="text-sm text-gray-500">Max Guests</p>
-                  <p className="font-medium">{selectedProperty.maxGuests}</p>
-                </div>
-              </div>
-
-              <div className="border-t border-t-gray-200 pt-6">
-                <p className="font-medium mb-4">Change Property Status</p>
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <span className="text-sm font-medium">Pending</span>
-                    </div>
-                    <Switch
-                      checked={selectedProperty.status === "pending"}
-                      onCheckedChange={() =>
-                        handleStatusChange(selectedProperty._id, "pending")
-                      }
-                    />
+              <div className="p-8 space-y-8">
+                <div className="space-y-2">
+                  <h2 className="text-3xl font-bold text-gray-900">
+                    {selectedProperty.title}
+                  </h2>
+                  <div className="flex items-center gap-2 text-gray-500">
+                    <MapPin className="h-4 w-4 text-primary-color" />
+                    <span>{selectedProperty.location}</span>
                   </div>
+                </div>
 
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <span className="text-sm font-medium text-green-600">
-                        Verify
-                      </span>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 p-4 rounded-2xl bg-gray-50 border border-gray-100">
+                  <div className="flex flex-col gap-1">
+                    <span className="text-xs text-gray-500 uppercase font-semibold">
+                      Price
+                    </span>
+                    <span className="text-lg font-bold text-primary-color">
+                      ₦{selectedProperty.price.toLocaleString()}
+                    </span>
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <span className="text-xs text-gray-500 uppercase font-semibold">
+                      Bedrooms
+                    </span>
+                    <span className="text-lg font-bold">
+                      {selectedProperty.bedrooms}
+                    </span>
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <span className="text-xs text-gray-500 uppercase font-semibold">
+                      Bathrooms
+                    </span>
+                    <span className="text-lg font-bold">
+                      {selectedProperty.bathrooms}
+                    </span>
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <span className="text-xs text-gray-500 uppercase font-semibold">
+                      Guests
+                    </span>
+                    <span className="text-lg font-bold">
+                      {selectedProperty.maxGuests}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="space-y-4">
+                  <div className="flex items-center gap-2">
+                    <Info className="h-5 w-5 text-primary-color" />
+                    <h3 className="text-xl font-bold text-gray-900">
+                      Description
+                    </h3>
+                  </div>
+                  <p className="text-gray-600 leading-relaxed text-sm">
+                    {selectedProperty.description}
+                  </p>
+                </div>
+
+                <div className="space-y-4">
+                  <div className="flex items-center gap-2">
+                    <Building2 className="h-5 w-5 text-primary-color" />
+                    <h3 className="text-xl font-bold text-gray-900">
+                      Features
+                    </h3>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {selectedProperty.features.map(
+                      (feature: string, i: number) => (
+                        <span
+                          key={i}
+                          className="px-4 py-2 bg-white border border-gray-200 rounded-xl text-xs font-medium text-gray-700 shadow-sm"
+                        >
+                          {feature}
+                        </span>
+                      ),
+                    )}
+                  </div>
+                </div>
+
+                <div className="space-y-4">
+                  <div className="flex items-center gap-2">
+                    <UserIcon className="h-5 w-5 text-primary-color" />
+                    <h3 className="text-xl font-bold text-gray-900">
+                      Owner Information
+                    </h3>
+                  </div>
+                  <div className="p-6 rounded-2xl border border-gray-100 bg-white shadow-sm space-y-4">
+                    <div className="flex items-center gap-4">
+                      <Avatar className="h-14 w-14 border-2 border-primary-color/10">
+                        <AvatarImage src={selectedProperty.owner?.avatar} />
+                        <AvatarFallback className="text-lg">
+                          {getInitials(selectedProperty.owner?.username || "U")}
+                        </AvatarFallback>
+                      </Avatar>
+                      <div>
+                        <p className="font-bold text-lg text-gray-900">
+                          {selectedProperty.owner?.username}
+                        </p>
+                        <p className="text-sm text-gray-500 flex items-center gap-1">
+                          <Mail className="h-3 w-3" />
+                          {selectedProperty.owner?.email}
+                        </p>
+                      </div>
                     </div>
-                    <Switch
-                      checked={selectedProperty.status === "verified"}
-                      onCheckedChange={() =>
+
+                    <div className="grid grid-cols-2 gap-4 pt-4 border-t border-gray-50">
+                      {selectedProperty.owner?.businessName && (
+                        <div className="flex items-center gap-2">
+                          <Briefcase className="h-4 w-4 text-gray-400" />
+                          <span className="text-sm text-gray-600">
+                            {selectedProperty.owner.businessName}
+                          </span>
+                        </div>
+                      )}
+                      {selectedProperty.owner?.phone && (
+                        <div className="flex items-center gap-2">
+                          <Phone className="h-4 w-4 text-gray-400" />
+                          <span className="text-sm text-gray-600">
+                            {selectedProperty.owner.phone}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="space-y-4">
+                  <h3 className="text-xl font-bold text-gray-900">
+                    Property Images
+                  </h3>
+                  <div className="grid grid-cols-2 gap-4">
+                    {selectedProperty.images?.map((img: any, index: number) => (
+                      <Dialog key={index}>
+                        <DialogTrigger asChild>
+                          <div className="relative aspect-[4/3] rounded-2xl overflow-hidden cursor-zoom-in group border-2 border-transparent hover:border-primary-color transition-all">
+                            <Image
+                              src={img.url}
+                              alt={`Property ${index + 1}`}
+                              fill
+                              className="object-cover group-hover:scale-105 transition-transform duration-300"
+                            />
+                          </div>
+                        </DialogTrigger>
+                        <DialogContent className="max-w-4xl p-0 bg-transparent border-none">
+                          <div className="relative aspect-video w-full h-[80vh]">
+                            <Image
+                              src={img.url}
+                              alt={`Property enlarged ${index + 1}`}
+                              fill
+                              className="object-contain"
+                            />
+                          </div>
+                        </DialogContent>
+                      </Dialog>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="pt-8 border-t border-gray-100 flex gap-4">
+                  {selectedProperty.status === "pending" ? (
+                    <>
+                      <Button
+                        className="flex-1 h-12 rounded-xl bg-green-600 hover:bg-green-700 text-white font-bold"
+                        onClick={() =>
+                          handleStatusChange(selectedProperty._id, "verified")
+                        }
+                        disabled={!!loadingAction}
+                      >
+                        {loadingAction === "verified" ? (
+                          <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                        ) : (
+                          <CheckCircle2 className="mr-2 h-5 w-5" />
+                        )}
+                        Approve Listing
+                      </Button>
+                      <Button
+                        variant="outline"
+                        className="flex-1 h-12 rounded-xl border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100 font-bold"
+                        onClick={() => setIsRejectionDialogOpen(true)}
+                        disabled={!!loadingAction}
+                      >
+                        <XCircle className="mr-2 h-5 w-5" />
+                        Reject Listing
+                      </Button>
+                    </>
+                  ) : selectedProperty.status === "verified" ? (
+                    <Button
+                      variant="outline"
+                      className="flex-1 h-12 rounded-xl border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100 font-bold"
+                      onClick={() => setIsRejectionDialogOpen(true)}
+                      disabled={!!loadingAction}
+                    >
+                      <XCircle className="mr-2 h-5 w-5" />
+                      Revoke Approval
+                    </Button>
+                  ) : (
+                    <Button
+                      className="flex-1 h-12 rounded-xl bg-green-600 hover:bg-green-700 text-white font-bold"
+                      onClick={() =>
                         handleStatusChange(selectedProperty._id, "verified")
                       }
-                    />
-                  </div>
-
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <span className="text-sm font-medium text-red-600">
-                        Reject
-                      </span>
-                    </div>
-                    <Switch
-                      checked={selectedProperty.status === "rejected"}
-                      onCheckedChange={() =>
-                        handleStatusChange(selectedProperty._id, "rejected")
-                      }
-                    />
-                  </div>
+                      disabled={!!loadingAction}
+                    >
+                      {loadingAction === "verified" ? (
+                        <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                      ) : (
+                        <CheckCircle2 className="mr-2 h-5 w-5" />
+                      )}
+                      Approve Listing
+                    </Button>
+                  )}
+                  <Button
+                    variant="destructive"
+                    className="h-12 w-12 rounded-xl p-0"
+                    onClick={() => {
+                      setPropertyToDelete(selectedProperty._id);
+                      setIsDeleteDialogOpen(true);
+                    }}
+                    disabled={!!loadingAction}
+                  >
+                    {loadingAction === "delete" ? (
+                      <Loader2 className="h-5 w-5 animate-spin" />
+                    ) : (
+                      <Trash2 className="h-5 w-5" />
+                    )}
+                  </Button>
                 </div>
               </div>
             </div>
           )}
         </SheetContent>
       </Sheet>
+
+      {/* Rejection Dialog */}
+      <Dialog
+        open={isRejectionDialogOpen}
+        onOpenChange={setIsRejectionDialogOpen}
+      >
+        <DialogContent className="sm:max-w-[425px] rounded-3xl">
+          <DialogHeader>
+            <DialogTitle className="text-2xl font-bold">
+              Reject Property
+            </DialogTitle>
+            <DialogDescription>
+              Please provide a reason for rejecting this property listing. This
+              will be visible to the owner.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="py-4">
+            <Label htmlFor="reason" className="mb-2 block font-semibold">
+              Rejection Reason
+            </Label>
+            <Textarea
+              id="reason"
+              placeholder="e.g., Images are not clear, description is incomplete, etc."
+              className="min-h-[120px] rounded-2xl"
+              value={rejectionReason}
+              onChange={(e) => setRejectionReason(e.target.value)}
+            />
+          </div>
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button
+              variant="outline"
+              className="rounded-xl"
+              onClick={() => setIsRejectionDialogOpen(false)}
+              disabled={!!loadingAction}
+            >
+              Cancel
+            </Button>
+            <Button
+              className="rounded-xl bg-red-600 hover:bg-red-700"
+              disabled={!rejectionReason.trim() || !!loadingAction}
+              onClick={() =>
+                handleStatusChange(
+                  selectedProperty._id,
+                  "rejected",
+                  rejectionReason,
+                )
+              }
+            >
+              {loadingAction === "rejected" && (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              )}
+              Confirm Rejection
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Confirmation Dialog */}
+      <Dialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
+        <DialogContent className="sm:max-w-[425px] rounded-3xl">
+          <DialogHeader>
+            <DialogTitle className="text-2xl font-bold text-red-600">
+              Delete Property
+            </DialogTitle>
+            <DialogDescription className="text-base">
+              Are you absolutely sure you want to delete this property? This
+              action cannot be undone and will remove all data and images.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2 sm:gap-10 mt-4">
+            <Button
+              variant="outline"
+              className="rounded-xl"
+              onClick={() => setIsDeleteDialogOpen(false)}
+              disabled={!!loadingAction}
+            >
+              No, keep it
+            </Button>
+            <Button
+              variant="destructive"
+              className="rounded-xl bg-red-600 hover:bg-red-700 text-white"
+              onClick={handleDelete}
+              disabled={!!loadingAction}
+            >
+              {loadingAction === "delete" && (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              )}
+              Yes, delete permanently
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }

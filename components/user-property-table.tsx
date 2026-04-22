@@ -19,11 +19,23 @@ import {
   SheetFooter,
 } from "@/components/ui/sheet";
 import Image from "next/image";
-import { MapPin, Bed, Bath, Users, Trash2, Edit } from "lucide-react";
+import {
+  MapPin,
+  Bed,
+  Bath,
+  Users,
+  Trash2,
+  Edit,
+  Building2,
+  Calendar,
+  Eye,
+  Loader2,
+} from "lucide-react";
 import { useRouter } from "next/navigation";
 import { usePropertyStore } from "@/store/user-property-store";
 import EditPropertySheet from "./edit-property-sheet";
 import { Spinner } from "./ui/spinner";
+import { toast } from "sonner";
 
 interface MyPropertyTableProps {
   status: "pending" | "verified" | "rejected";
@@ -39,6 +51,7 @@ export default function MyPropertyTable({
   const [selectedProperty, setSelectedProperty] = useState<any>(null);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const handleEdit = () => {
     setIsSheetOpen(false);
@@ -58,8 +71,9 @@ export default function MyPropertyTable({
     setIsSheetOpen(true);
   };
 
-  const handleDeleteFromSheet = async () => {
-    if (!selectedProperty) return;
+  const handleDelete = async (id: string, e?: React.MouseEvent) => {
+    if (e) e.stopPropagation();
+
     if (
       !confirm(
         "Are you sure you want to delete this property? This action cannot be undone.",
@@ -67,41 +81,59 @@ export default function MyPropertyTable({
     )
       return;
 
-    await deleteProperty(selectedProperty._id);
-    setIsSheetOpen(false);
-  };
-
-  const handleDeleteFromRow = async (id: string, e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (!confirm("Are you sure you want to delete this property?")) return;
-    await deleteProperty(id);
+    setDeletingId(id);
+    try {
+      await deleteProperty(id);
+      toast.success("Listing Deleted", {
+        description: "Your property has been successfully removed.",
+      });
+      setIsSheetOpen(false);
+    } catch (err: any) {
+      toast.error("Deletion Failed", {
+        description: err.response?.data?.message || "Something went wrong.",
+      });
+    } finally {
+      setDeletingId(null);
+    }
   };
 
   return (
     <>
-      <div className="space-y-4">
-        <div className="flex justify-between items-center">
-          <h2 className="text-2xl font-semibold">{title}</h2>
-          <p className="text-sm text-gray-500">
-            {filteredProperties.length} {status} properties
-          </p>
+      <div className="space-y-6">
+        <div className="flex justify-between items-end">
+          <div className="space-y-1">
+            <h2 className="text-xl font-bold text-slate-900">{title}</h2>
+            <p className="text-sm text-slate-500 font-medium">
+              You have {filteredProperties.length} {status} listings
+            </p>
+          </div>
         </div>
 
-        <div className="rounded-md border border-gray-300 max-h-[50vh]  overflow-y-scroll scrollbar-hide">
+        <div className="rounded-3xl border border-slate-200 bg-white overflow-hidden shadow-sm">
           <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Property</TableHead>
-                <TableHead>Location</TableHead>
-                <TableHead>Price</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+            <TableHeader className="bg-slate-50/50">
+              <TableRow className="hover:bg-transparent border-slate-200">
+                <TableHead className="py-4 font-bold text-slate-900 px-6">
+                  Property
+                </TableHead>
+                <TableHead className="py-4 font-bold text-slate-900">
+                  Location
+                </TableHead>
+                <TableHead className="py-4 font-bold text-slate-900">
+                  Price
+                </TableHead>
+                <TableHead className="py-4 font-bold text-slate-900">
+                  Status
+                </TableHead>
+                <TableHead className="py-4 font-bold text-slate-900 text-right px-6">
+                  Actions
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {loading ? (
                 <TableRow>
-                  <TableCell colSpan={5} className="text-center py-12 ">
+                  <TableCell colSpan={5} className="text-center py-20">
                     <div className="flex justify-center items-center">
                       <Spinner />
                     </div>
@@ -111,22 +143,27 @@ export default function MyPropertyTable({
                 <TableRow>
                   <TableCell
                     colSpan={5}
-                    className="text-center py-12 text-gray-500"
+                    className="text-center py-20 text-slate-400"
                   >
-                    No {status} properties found
+                    <div className="flex flex-col items-center gap-3">
+                      <Building2 className="h-10 w-10 text-slate-200" />
+                      <p className="font-semibold text-sm">
+                        No {status} properties found
+                      </p>
+                    </div>
                   </TableCell>
                 </TableRow>
               ) : (
                 filteredProperties.map((property) => (
                   <TableRow
                     key={property._id}
-                    className="cursor-pointer hover:bg-muted/50 "
+                    className="group cursor-pointer hover:bg-slate-50/50 transition-colors border-slate-100"
                     onClick={() => openPropertySheet(property)}
                   >
-                    <TableCell>
-                      <div className="flex items-center gap-3 py-[15px]">
+                    <TableCell className="py-4 px-6">
+                      <div className="flex items-center gap-4">
                         {property.images?.[0] && (
-                          <div className="w-14 h-14 relative rounded-md overflow-hidden ">
+                          <div className="w-16 h-16 relative rounded-2xl overflow-hidden shadow-sm ring-2 ring-slate-100">
                             <Image
                               src={property.images[0].url}
                               alt={property.title}
@@ -135,21 +172,27 @@ export default function MyPropertyTable({
                             />
                           </div>
                         )}
-                        <div className="min-w-0">
-                          <p className="font-medium truncate">
+                        <div className="min-w-0 flex flex-col gap-1">
+                          <p className="font-bold text-slate-900 truncate">
                             {property.title}
                           </p>
-                          <p className="text-xs text-gray-500">
-                            {property.bedrooms} beds • {property.bathrooms}{" "}
-                            baths
-                          </p>
+                          <div className="flex items-center gap-2 text-[11px] text-slate-400 font-bold uppercase tracking-wider">
+                            <span>{property.bedrooms} beds</span>
+                            <span>•</span>
+                            <span>{property.bathrooms} baths</span>
+                          </div>
                         </div>
                       </div>
                     </TableCell>
-                    <TableCell className="text-sm">
-                      {property.location}
+                    <TableCell>
+                      <div className="flex items-center gap-1.5 text-slate-600">
+                        <MapPin className="h-3.5 w-3.5 text-primary-color/60" />
+                        <span className="text-sm font-medium truncate max-w-[150px]">
+                          {property.location}
+                        </span>
+                      </div>
                     </TableCell>
-                    <TableCell className="font-semibold">
+                    <TableCell className="font-bold text-primary-color">
                       ₦{property.price.toLocaleString()}
                     </TableCell>
                     <TableCell>
@@ -161,21 +204,52 @@ export default function MyPropertyTable({
                               ? "pending"
                               : "destructive"
                         }
+                        className="capitalize font-bold px-3 py-0.5 rounded-full text-[10px]"
                       >
-                        {property.status}
+                        {property.status === "verified"
+                          ? "Approved"
+                          : property.status}
                       </Badge>
                     </TableCell>
                     <TableCell
-                      className="text-right"
+                      className="text-right px-6"
                       onClick={(e) => e.stopPropagation()}
                     >
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={(e) => handleDeleteFromRow(property._id, e)}
-                      >
-                        <Trash2 size={16} className="text-red-500" />
-                      </Button>
+                      <div className="flex justify-end gap-2">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-9 w-9 rounded-xl text-slate-400 hover:text-primary-color hover:bg-primary-color/5"
+                          onClick={() => openPropertySheet(property)}
+                        >
+                          <Eye className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-9 w-9 rounded-xl text-slate-400 hover:text-amber-600 hover:bg-amber-50"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setSelectedProperty(property);
+                            setIsEditOpen(true);
+                          }}
+                        >
+                          <Edit className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-9 w-9 rounded-xl text-slate-400 hover:text-red-600 hover:bg-red-50"
+                          disabled={deletingId === property._id}
+                          onClick={(e) => handleDelete(property._id, e)}
+                        >
+                          {deletingId === property._id ? (
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                          ) : (
+                            <Trash2 className="h-4 w-4" />
+                          )}
+                        </Button>
+                      </div>
                     </TableCell>
                   </TableRow>
                 ))
@@ -305,7 +379,7 @@ export default function MyPropertyTable({
                 </Button>
 
                 <Button
-                  onClick={handleDeleteFromSheet}
+                  onClick={() => handleDelete(selectedProperty?._id)}
                   variant="destructive"
                   className="flex-1 rounded-full"
                   size={"adminauthBtn"}

@@ -13,7 +13,7 @@ export default function ApprovedProperties() {
   }, [fetchProperties, fetchStats]);
 
   return (
-    <div className="p-6">
+    <div>
       <PropertyTable status="verified" />
     </div>
   );

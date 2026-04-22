@@ -91,10 +91,14 @@ export default function EditPropertySheet({
 
     try {
       await updateProperty(property._id, data);
-      toast.success("Property updated successfully!");
+      toast.success("Listing Updated", {
+        description: "Your property details have been successfully updated.",
+      });
       onOpenChange(false);
-    } catch (err) {
-      toast.error("Failed to update property");
+    } catch (err: any) {
+      toast.error("Update Failed", {
+        description: err.response?.data?.message || "An error occurred while updating your property listing.",
+      });
     } finally {
       setLoading(false);
     }
