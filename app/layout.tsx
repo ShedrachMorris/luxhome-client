@@ -22,18 +22,18 @@ export default function RootLayout({
     <html lang="en" className={`${dmSans.variable} font-dm-sans`}>
       <body suppressHydrationWarning>
         {children}
-        <Toaster 
-          richColors 
-          position="top-right" 
-          closeButton 
+        <Toaster
+          richColors
+          position="top-right"
+          closeButton
           expand={true}
           toastOptions={{
             style: {
-              borderRadius: '16px',
-              padding: '16px',
-              fontSize: '14px',
-              fontWeight: '500',
-              fontFamily: 'var(--font-dm-sans)',
+              borderRadius: "16px",
+              padding: "16px",
+              fontSize: "14px",
+              fontWeight: "500",
+              fontFamily: "var(--font-dm-sans)",
             },
           }}
         />

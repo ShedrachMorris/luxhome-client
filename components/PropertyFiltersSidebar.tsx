@@ -29,7 +29,6 @@ export default function PropertyFiltersSidebar({
   setFilters,
   isOpen,
 }: PropertyFiltersSidebarProps) {
-
   const locationsMap = useMemo(() => {
     const map = new Map<string, Set<string>>();
     const safeProps = properties || [];
@@ -50,9 +49,12 @@ export default function PropertyFiltersSidebar({
   }, [properties]);
 
   const availableStates = Array.from(locationsMap.keys()).sort();
-  // If a state is selected, show its cities, else show all cities
   const availableCities = useMemo(() => {
-    if (filters.state && filters.state !== "All" && locationsMap.has(filters.state)) {
+    if (
+      filters.state &&
+      filters.state !== "All" &&
+      locationsMap.has(filters.state)
+    ) {
       return Array.from(locationsMap.get(filters.state)!).sort();
     }
     const allCities = new Set<string>();
@@ -64,15 +66,20 @@ export default function PropertyFiltersSidebar({
 
   return (
     <div
-      className={`${isOpen ? "block" : "hidden"
-        } md:block w-full md:w-64 shrink-0 bg-white p-5 rounded-2xl shadow-sm border border-gray-100 flex-col gap-6`}
+      className={`${
+        isOpen ? "block" : "hidden"
+      } md:block w-full md:w-64 shrink-0 bg-white p-5 rounded-2xl shadow-sm border border-gray-100 flex-col gap-6`}
     >
       {/* State Filter */}
       <div className="mb-6">
-        <label className="text-sm font-semibold text-gray-900 mb-2 block">State</label>
+        <label className="text-sm font-semibold text-gray-900 mb-2 block">
+          State
+        </label>
         <Select
           value={filters.state}
-          onValueChange={(val) => setFilters({ ...filters, state: val, city: "All" })}
+          onValueChange={(val) =>
+            setFilters({ ...filters, state: val, city: "All" })
+          }
         >
           <SelectTrigger className="w-full bg-slate-50 border-gray-200">
             <SelectValue placeholder="All States" />
@@ -90,7 +97,9 @@ export default function PropertyFiltersSidebar({
 
       {/* City Filter */}
       <div className="mb-6">
-        <label className="text-sm font-semibold text-gray-900 mb-2 block">City</label>
+        <label className="text-sm font-semibold text-gray-900 mb-2 block">
+          City
+        </label>
         <Select
           value={filters.city}
           onValueChange={(val) => setFilters({ ...filters, city: val })}
@@ -141,10 +150,11 @@ export default function PropertyFiltersSidebar({
             <button
               key={bed}
               onClick={() => setFilters({ ...filters, minBedrooms: bed })}
-              className={`px-3 py-1.5 rounded-full border text-xs xl:text-sm transition-colors ${filters.minBedrooms === bed
+              className={`px-3 py-1.5 rounded-full border text-xs xl:text-sm transition-colors ${
+                filters.minBedrooms === bed
                   ? "bg-[#1E3A8A] text-white border-[#1E3A8A]"
                   : "bg-white text-gray-600 border-gray-200 hover:border-gray-300"
-                }`}
+              }`}
             >
               {bed}
             </button>
@@ -154,19 +164,25 @@ export default function PropertyFiltersSidebar({
 
       {/* Price Slider */}
       <div className="mb-2">
-        <label className="text-sm font-semibold text-gray-900 mb-4 block">Price</label>
+        <label className="text-sm font-semibold text-gray-900 mb-4 block">
+          Price
+        </label>
         <input
           type="range"
           min="0"
           max="1000000"
           step="10000"
           value={filters.maxPrice}
-          onChange={(e) => setFilters({ ...filters, maxPrice: Number(e.target.value) })}
+          onChange={(e) =>
+            setFilters({ ...filters, maxPrice: Number(e.target.value) })
+          }
           className="w-full h-1 bg-orange-200 rounded-lg appearance-none cursor-pointer accent-orange-500"
         />
         <div className="flex justify-between text-xs text-gray-500 mt-3 font-semibold">
           <span>₦0</span>
-          <span className="text-orange-500">₦{filters.maxPrice.toLocaleString()}</span>
+          <span className="text-orange-500">
+            ₦{filters.maxPrice.toLocaleString()}
+          </span>
         </div>
       </div>
     </div>

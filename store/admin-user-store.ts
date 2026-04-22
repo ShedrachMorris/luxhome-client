@@ -1,4 +1,3 @@
-// store/adminUserStore.ts
 import { create } from "zustand";
 import adminAxios from "@/api/adminAxios";
 
@@ -39,7 +38,6 @@ export const useAdminUserStore = create<AdminUserState>((set, get) => ({
   loading: false,
   error: null,
 
-  // Fetch all users by default
   fetchUsers: async (params = {}) => {
     set({ loading: true, error: null });
 

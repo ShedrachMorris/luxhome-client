@@ -55,7 +55,6 @@ export const useAuthStore = create<AuthState>()(
 
       setUser: (user) => set({ user }),
 
-      // New: Fetch latest user data from backend
       fetchCurrentUser: async () => {
         const { token } = get();
         if (!token) return;
@@ -68,8 +67,6 @@ export const useAuthStore = create<AuthState>()(
           }
         } catch (error) {
           console.error("Failed to fetch current user", error);
-          // Optional: logout on token failure
-          // get().logout();
         }
       },
     }),

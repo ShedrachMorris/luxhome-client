@@ -6,15 +6,14 @@ import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import { Property } from "@/types/property";
 
-
 const customIcon = L.icon({
   iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
-  iconRetinaUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png",
+  iconRetinaUrl:
+    "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png",
   shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
   iconSize: [25, 41],
   iconAnchor: [12, 41],
 });
-
 
 function FitBounds({ properties }: { properties: Property[] }) {
   const map = useMap();
@@ -24,14 +23,14 @@ function FitBounds({ properties }: { properties: Property[] }) {
       (p) =>
         p.coordinates &&
         p.coordinates.coordinates &&
-        p.coordinates.coordinates.length >= 2
+        p.coordinates.coordinates.length >= 2,
     );
 
     const bounds = L.latLngBounds(
       validProperties.map((p) => [
         p.coordinates.coordinates[1],
         p.coordinates.coordinates[0],
-      ])
+      ]),
     );
     map.fitBounds(bounds, { padding: [50, 50] });
   }, [properties, map]);
@@ -43,14 +42,13 @@ interface MapLeafletProps {
 }
 
 export default function MapLeaflet({ properties }: MapLeafletProps) {
-  // Default to Lagos roughly if no properties
   const defaultPosition: [number, number] = [6.5244, 3.3792];
 
   const validProperties = properties.filter(
     (p) =>
       p.coordinates &&
       p.coordinates.coordinates &&
-      p.coordinates.coordinates.length >= 2
+      p.coordinates.coordinates.length >= 2,
   );
 
   return (

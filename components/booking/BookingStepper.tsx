@@ -1,7 +1,7 @@
 import React from "react";
 
 interface BookingStepperProps {
-  currentStep: number; // 1 to 4
+  currentStep: number;
 }
 
 export default function BookingStepper({ currentStep }: BookingStepperProps) {
@@ -17,7 +17,7 @@ export default function BookingStepper({ currentStep }: BookingStepperProps) {
       {steps.map((step, index) => {
         const isActive = currentStep === step.num;
         const isPast = currentStep > step.num;
-        
+
         return (
           <React.Fragment key={step.num}>
             <div className="flex items-center gap-2 md:gap-3 shrink-0">
@@ -27,8 +27,8 @@ export default function BookingStepper({ currentStep }: BookingStepperProps) {
                   isActive
                     ? "bg-[#1E3A8A] text-white"
                     : isPast
-                    ? "bg-[#1E3A8A] text-white"
-                    : "bg-transparent text-slate-600"
+                      ? "bg-[#1E3A8A] text-white"
+                      : "bg-transparent text-slate-600"
                 }
               `}
               >
