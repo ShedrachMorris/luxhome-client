@@ -30,6 +30,8 @@ import {
   Calendar,
   Eye,
   Loader2,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { usePropertyStore } from "@/store/user-property-store";
@@ -53,18 +55,32 @@ export default function MyPropertyTable({
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
-  const handleEdit = () => {
-    setIsSheetOpen(false);
-    setTimeout(() => setIsEditOpen(true), 300);
-  };
-
-  const router = useRouter();
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 5;
 
   const filteredProperties = myProperties.filter((p) => p.status === status);
 
   useEffect(() => {
     fetchMyProperties();
   }, [fetchMyProperties]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [status]);
+
+  const totalPages = Math.ceil(filteredProperties.length / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const paginatedProperties = filteredProperties.slice(
+    startIndex,
+    startIndex + itemsPerPage,
+  );
+
+  const handleEdit = () => {
+    setIsSheetOpen(false);
+    setTimeout(() => setIsEditOpen(true), 300);
+  };
+
+  const router = useRouter();
 
   const openPropertySheet = (property: any) => {
     setSelectedProperty(property);
@@ -154,7 +170,7 @@ export default function MyPropertyTable({
                   </TableCell>
                 </TableRow>
               ) : (
-                filteredProperties.map((property) => (
+                paginatedProperties.map((property) => (
                   <TableRow
                     key={property._id}
                     className="group cursor-pointer hover:bg-slate-50/50 transition-colors border-slate-100"
@@ -257,6 +273,77 @@ export default function MyPropertyTable({
             </TableBody>
           </Table>
         </div>
+
+        {/* Pagination Controls */}
+        {totalPages > 1 && (
+          <div className="flex items-center justify-between px-2 py-4">
+            <p className="text-sm text-slate-500 font-medium">
+              Showing <span className="text-slate-900">{startIndex + 1}</span>{" "}
+              to{" "}
+              <span className="text-slate-900">
+                {Math.min(startIndex + itemsPerPage, filteredProperties.length)}
+              </span>{" "}
+              of{" "}
+              <span className="text-slate-900">
+                {filteredProperties.length}
+              </span>{" "}
+              listings
+            </p>
+            <div className="flex items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                className="rounded-xl h-9 px-4 border-slate-200"
+                onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
+                disabled={currentPage === 1}
+              >
+                <ChevronLeft size={16} className="mr-1" />
+                Previous
+              </Button>
+              <div className="flex items-center gap-1">
+                {Array.from({ length: totalPages }, (_, i) => i + 1)
+                  .filter((page) => {
+                    return (
+                      page === 1 ||
+                      page === totalPages ||
+                      Math.abs(page - currentPage) <= 1
+                    );
+                  })
+                  .map((page, index, array) => (
+                    <div key={page} className="flex items-center">
+                      {index > 0 && array[index - 1] !== page - 1 && (
+                        <span className="px-2 text-slate-400">...</span>
+                      )}
+                      <Button
+                        variant={currentPage === page ? "default" : "outline"}
+                        size="sm"
+                        className={`w-9 h-9 rounded-xl p-0 ${
+                          currentPage === page
+                            ? "bg-primary-color hover:bg-primary-color/90 text-white"
+                            : "border-slate-200 text-slate-600 hover:bg-slate-50"
+                        }`}
+                        onClick={() => setCurrentPage(page)}
+                      >
+                        {page}
+                      </Button>
+                    </div>
+                  ))}
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                className="rounded-xl h-9 px-4 border-slate-200"
+                onClick={() =>
+                  setCurrentPage((prev) => Math.min(prev + 1, totalPages))
+                }
+                disabled={currentPage === totalPages}
+              >
+                Next
+                <ChevronRight size={16} className="ml-1" />
+              </Button>
+            </div>
+          </div>
+        )}
       </div>
 
       <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>

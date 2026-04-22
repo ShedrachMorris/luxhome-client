@@ -5,6 +5,7 @@ import PropertyCard from "@/components/PropertyCard";
 import { usePropertyStore } from "@/store/propertyStore";
 import Button from "./button";
 import { useRouter } from "next/navigation";
+import { Spinner } from "./ui/spinner";
 
 export default function Services() {
   const { properties, loading, error, fetchProperties } = usePropertyStore();
@@ -21,13 +22,19 @@ export default function Services() {
   return (
     <div id="services" className="px-4 md:px-8 max-w-7xl mx-auto my-16">
       <main className="text-center w-full">
-        <p className="text-[#808080] text-xs uppercase tracking-wider font-semibold">What we offer</p>
-        <h1 className="text-3xl my-5 font-bold">Featured Listings Just For You</h1>
+        <p className="text-[#808080] text-xs uppercase tracking-wider font-semibold">
+          What we offer
+        </p>
+        <h1 className="text-3xl my-5 font-bold">
+          Featured Listings Just For You
+        </h1>
 
         <div className="w-full mb-8 mt-10">
           {loading ? (
             <div className="text-center py-20 bg-white rounded-2xl shadow-sm border border-gray-100">
-              <p className="text-gray-500">Loading properties…</p>
+              <p className="text-gray-500 flex items-center justify-center">
+                <Spinner />
+              </p>
             </div>
           ) : error ? (
             <div className="text-center py-20 bg-white rounded-2xl shadow-sm border border-gray-100">
@@ -45,11 +52,10 @@ export default function Services() {
             </div>
           )}
         </div>
-        
-          <Button variant="primary" onClick={goToProperties} >
-            View All 
-          </Button>
-       
+
+        <Button variant="primary" onClick={goToProperties}>
+          View All
+        </Button>
       </main>
     </div>
   );

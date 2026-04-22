@@ -12,7 +12,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { Input } from "@/components/ui/input"; // ← Added for search
+import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -26,9 +26,25 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+  DialogDescription,
+} from "@/components/ui/dialog";
 import Image from "next/image";
-import { Trash2, UserCircle, Search } from "lucide-react";
+import {
+  Trash2,
+  UserCircle,
+  Search,
+  Loader2,
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-react";
 import { useAdminUserStore } from "@/store/admin-user-store";
+import { toast } from "sonner";
 
 export default function UserTable() {
   const {
@@ -43,6 +59,12 @@ export default function UserTable() {
   const [selectedUser, setSelectedUser] = useState<any>(null);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [userToDelete, setUserToDelete] = useState<string | null>(null);
+  const [loadingAction, setLoadingAction] = useState<boolean>(false);
+
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
 
   useEffect(() => {
     fetchUsers();
@@ -60,9 +82,42 @@ export default function UserTable() {
     );
   });
 
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm]);
+
+  const totalPages = Math.ceil(filteredUsers.length / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const paginatedUsers = filteredUsers.slice(
+    startIndex,
+    startIndex + itemsPerPage,
+  );
+
   const openUserSheet = (user: any) => {
     setSelectedUser(user);
     setIsSheetOpen(true);
+  };
+
+  const handleDelete = async () => {
+    if (!userToDelete) return;
+    setLoadingAction(true);
+    try {
+      await deleteUser(userToDelete);
+      toast.success("User Deleted", {
+        description: "The user account has been permanently removed.",
+      });
+      setIsDeleteDialogOpen(false);
+      setUserToDelete(null);
+      setIsSheetOpen(false);
+    } catch (err: any) {
+      toast.error("Deletion Failed", {
+        description:
+          err.response?.data?.message ||
+          "An error occurred while deleting the user.",
+      });
+    } finally {
+      setLoadingAction(false);
+    }
   };
 
   return (
@@ -115,7 +170,7 @@ export default function UserTable() {
                   </TableCell>
                 </TableRow>
               ) : (
-                filteredUsers.map((user) => (
+                paginatedUsers.map((user) => (
                   <TableRow
                     key={user._id}
                     className="cursor-pointer hover:bg-muted/50"
@@ -191,7 +246,10 @@ export default function UserTable() {
                       <Button
                         variant="destructive"
                         size="sm"
-                        onClick={() => deleteUser(user._id)}
+                        onClick={() => {
+                          setUserToDelete(user._id);
+                          setIsDeleteDialogOpen(true);
+                        }}
                       >
                         <Trash2 size={16} />
                       </Button>
@@ -202,6 +260,73 @@ export default function UserTable() {
             </TableBody>
           </Table>
         </div>
+
+        {/* Pagination Controls */}
+        {totalPages > 1 && (
+          <div className="flex items-center justify-between px-2 py-4">
+            <p className="text-sm text-gray-500 font-medium">
+              Showing <span className="text-gray-900">{startIndex + 1}</span> to{" "}
+              <span className="text-gray-900">
+                {Math.min(startIndex + itemsPerPage, filteredUsers.length)}
+              </span>{" "}
+              of <span className="text-gray-900">{filteredUsers.length}</span>{" "}
+              users
+            </p>
+            <div className="flex items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                className="rounded-xl h-9 px-4 border-gray-200"
+                onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
+                disabled={currentPage === 1}
+              >
+                <ChevronLeft size={16} className="mr-1" />
+                Previous
+              </Button>
+              <div className="flex items-center gap-1">
+                {Array.from({ length: totalPages }, (_, i) => i + 1)
+                  .filter((page) => {
+                    return (
+                      page === 1 ||
+                      page === totalPages ||
+                      Math.abs(page - currentPage) <= 1
+                    );
+                  })
+                  .map((page, index, array) => (
+                    <div key={page} className="flex items-center">
+                      {index > 0 && array[index - 1] !== page - 1 && (
+                        <span className="px-2 text-gray-400">...</span>
+                      )}
+                      <Button
+                        variant={currentPage === page ? "default" : "outline"}
+                        size="sm"
+                        className={`w-9 h-9 rounded-xl p-0 ${
+                          currentPage === page
+                            ? "bg-primary-color hover:bg-primary-color/90"
+                            : "border-gray-200 text-gray-600 hover:bg-gray-50"
+                        }`}
+                        onClick={() => setCurrentPage(page)}
+                      >
+                        {page}
+                      </Button>
+                    </div>
+                  ))}
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                className="rounded-xl h-9 px-4 border-gray-200"
+                onClick={() =>
+                  setCurrentPage((prev) => Math.min(prev + 1, totalPages))
+                }
+                disabled={currentPage === totalPages}
+              >
+                Next
+                <ChevronRight size={16} className="ml-1" />
+              </Button>
+            </div>
+          </div>
+        )}
       </div>
 
       <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
@@ -269,6 +394,43 @@ export default function UserTable() {
           )}
         </SheetContent>
       </Sheet>
+
+      {/* Delete Confirmation Dialog */}
+      <Dialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
+        <DialogContent className="sm:max-w-[425px] rounded-3xl">
+          <DialogHeader>
+            <DialogTitle className="text-2xl font-bold text-red-600">
+              Delete User
+            </DialogTitle>
+            <DialogDescription className="text-base">
+              Are you absolutely sure you want to delete this user? This action
+              cannot be undone and will permanently remove their account and
+              data.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2 sm:gap-10 mt-4">
+            <Button
+              variant="outline"
+              className="rounded-xl"
+              onClick={() => setIsDeleteDialogOpen(false)}
+              disabled={loadingAction}
+            >
+              No, keep user
+            </Button>
+            <Button
+              variant="destructive"
+              className="rounded-xl bg-red-600 hover:bg-red-700 text-white"
+              onClick={handleDelete}
+              disabled={loadingAction}
+            >
+              {loadingAction && (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              )}
+              Yes, delete user
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }

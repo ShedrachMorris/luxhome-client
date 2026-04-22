@@ -31,7 +31,8 @@ export default function Login() {
       });
     } catch (err: any) {
       toast.error("Login Failed", {
-        description: err.response?.data?.message || "Invalid username or password.",
+        description:
+          err.response?.data?.message || "Invalid username or password.",
       });
     }
   };
@@ -53,14 +54,14 @@ export default function Login() {
                 htmlFor="username"
                 className="block text-sm font-medium text-slate-700"
               >
-                Username
+                Email/Username
               </label>
               <input
                 id="username"
                 type="text"
                 required
                 className="mt-2 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-slate-900 focus:bg-white placeholder:text-slate-400"
-                placeholder="janedoe123"
+                placeholder="Enter your email or username"
                 value={formData.username}
                 onChange={(e) => {
                   setFormData({ ...formData, username: e.target.value });
