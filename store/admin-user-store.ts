@@ -6,6 +6,7 @@ interface User {
   username: string;
   email: string;
   role: "renter" | "host" | "admin" | null;
+  hostApplicationStatus?: "none" | "pending" | "approved" | "rejected";
   displayName?: string;
   businessName?: string;
   phone?: string;
@@ -22,6 +23,7 @@ interface AdminUserState {
   fetchUsers: (params?: {
     role?: string;
     search?: string;
+    hostApplicationStatus?: string;
     page?: number;
     limit?: number;
   }) => Promise<void>;
@@ -29,6 +31,7 @@ interface AdminUserState {
     userId: string,
     role: "renter" | "host" | "admin",
   ) => Promise<void>;
+  rejectHostApplication: (userId: string) => Promise<void>;
   toggleVerification: (userId: string) => Promise<void>;
   deleteUser: (userId: string) => Promise<void>;
 }
@@ -42,11 +45,19 @@ export const useAdminUserStore = create<AdminUserState>((set, get) => ({
     set({ loading: true, error: null });
 
     try {
-      const { role, search, page = 1, limit = 20 } = params;
+      const {
+        role,
+        search,
+        hostApplicationStatus,
+        page = 1,
+        limit = 20,
+      } = params;
 
       const queryParams = new URLSearchParams();
       if (role) queryParams.append("role", role);
       if (search) queryParams.append("search", search);
+      if (hostApplicationStatus)
+        queryParams.append("hostApplicationStatus", hostApplicationStatus);
       queryParams.append("page", page.toString());
       queryParams.append("limit", limit.toString());
 
@@ -71,6 +82,16 @@ export const useAdminUserStore = create<AdminUserState>((set, get) => ({
       await get().fetchUsers();
     } catch (err: any) {
       console.error("Update role error:", err);
+      throw err;
+    }
+  },
+
+  rejectHostApplication: async (userId: string) => {
+    try {
+      await adminAxios.patch(`/admin/users/${userId}/reject-host`);
+      await get().fetchUsers();
+    } catch (err: any) {
+      console.error("Reject application error:", err);
       throw err;
     }
   },

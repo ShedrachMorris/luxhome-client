@@ -63,7 +63,7 @@ export default function page() {
       >
         <div className="space-y-[4px]">
           <p className="font-[800] text-[36px] text-primary-color leading-[125%]">
-            Welcome Back to Luxhomes 🤘🏾!
+            Welcome Back to Luxhomes!
           </p>
           <p className="font-[300] text-[14px] text-[#546881]">
             Sign in to access the admin dashboard

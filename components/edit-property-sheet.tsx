@@ -97,7 +97,9 @@ export default function EditPropertySheet({
       onOpenChange(false);
     } catch (err: any) {
       toast.error("Update Failed", {
-        description: err.response?.data?.message || "An error occurred while updating your property listing.",
+        description:
+          err.response?.data?.message ||
+          "An error occurred while updating your property listing.",
       });
     } finally {
       setLoading(false);
@@ -305,7 +307,7 @@ export default function EditPropertySheet({
           </div>
 
           <div className="space-y-[10px]">
-            <Label>Features (comma separated)</Label>
+            <Label>Features (comma separated) 1 to 5 features max.</Label>
             <Input
               value={form.features}
               onChange={(e) => setForm({ ...form, features: e.target.value })}
