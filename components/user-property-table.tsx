@@ -274,7 +274,6 @@ export default function MyPropertyTable({
           </Table>
         </div>
 
-        {/* Pagination Controls */}
         {totalPages > 1 && (
           <div className="flex items-center justify-between px-2 py-4">
             <p className="text-sm text-slate-500 font-medium">

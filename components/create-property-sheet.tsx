@@ -21,7 +21,7 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
-import { Image, X } from "lucide-react";
+import { Image, X, AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
 
 interface CreatePropertySheetProps {
   open: boolean;
@@ -47,8 +47,38 @@ export default function CreatePropertySheet({
   const [images, setImages] = useState<File[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  // Feature calculation
+  const featuresList = form.features
+    .split(",")
+    .map((f) => f.trim())
+    .filter((f) => f !== "");
+  const featureCount = featuresList.length;
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    // Validation
+    if (images.length === 0) {
+      toast.error("Images Required", {
+        description: "Please upload at least one image of the property.",
+      });
+      return;
+    }
+
+    if (featureCount === 0) {
+      toast.error("Features Required", {
+        description: "Please provide at least one key feature.",
+      });
+      return;
+    }
+
+    if (featureCount > 5) {
+      toast.error("Too Many Features", {
+        description: `Please provide a maximum of 5 features. Current: ${featureCount}`,
+      });
+      return;
+    }
+
     setLoading(true);
 
     const data = new FormData();
@@ -59,7 +89,7 @@ export default function CreatePropertySheet({
     data.append("bedrooms", form.bedrooms);
     data.append("bathrooms", form.bathrooms);
     data.append("maxGuests", form.maxGuests);
-    data.append("features", form.features);
+    data.append("features", JSON.stringify(featuresList));
 
     images.forEach((file) => data.append("images", file));
 
@@ -82,7 +112,9 @@ export default function CreatePropertySheet({
       setImages([]);
     } catch (err: any) {
       toast.error("Creation Failed", {
-        description: err.response?.data?.message || "An error occurred while creating your property listing.",
+        description:
+          err.response?.data?.message ||
+          "An error occurred while creating your property listing.",
       });
     } finally {
       setLoading(false);
@@ -114,173 +146,273 @@ export default function CreatePropertySheet({
           <SheetTitle>Create New Property</SheetTitle>
         </SheetHeader>
 
-        <form onSubmit={handleSubmit} className="mt-6 space-y-6">
-          <div className="space-y-[10px]">
-            <Label>Title</Label>
-            <Input
-              value={form.title}
-              onChange={(e) => setForm({ ...form, title: e.target.value })}
-              required
-            />
-          </div>
-
-          <div className="space-y-[10px]">
-            <Label>Description</Label>
-            <Textarea
-              value={form.description}
-              onChange={(e) =>
-                setForm({ ...form, description: e.target.value })
-              }
-              required
-            />
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-[10px]">
-              <Label>Location</Label>
+        <form onSubmit={handleSubmit} className="mt-6 space-y-8">
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label className="text-sm font-bold text-slate-700">
+                Property Title
+              </Label>
               <Input
-                value={form.location}
-                onChange={(e) => setForm({ ...form, location: e.target.value })}
+                placeholder="e.g. Modern Villa with Pool"
+                value={form.title}
+                onChange={(e) => setForm({ ...form, title: e.target.value })}
                 required
+                className="rounded-xl border-slate-200"
               />
+              <p className="text-[11px] text-slate-400">
+                Provide a catchy title for your listing.
+              </p>
             </div>
 
-            <div className="space-y-[10px]">
-              <Label>Price (₦)</Label>
-              <Input
-                type="number"
-                value={form.price}
-                onChange={(e) => setForm({ ...form, price: e.target.value })}
-                required
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-3 gap-4">
-            <div className="space-y-[10px]">
-              <Label>Bedrooms</Label>
-              <Input
-                type="number"
-                value={form.bedrooms}
-                onChange={(e) => setForm({ ...form, bedrooms: e.target.value })}
-                required
-              />
-            </div>
-            <div className="space-y-[10px]">
-              <Label>Bathrooms</Label>
-              <Input
-                type="number"
-                value={form.bathrooms}
+            <div className="space-y-2">
+              <Label className="text-sm font-bold text-slate-700">
+                Detailed Description
+              </Label>
+              <Textarea
+                placeholder="Tell potential guests what makes your property special..."
+                value={form.description}
                 onChange={(e) =>
-                  setForm({ ...form, bathrooms: e.target.value })
+                  setForm({ ...form, description: e.target.value })
                 }
                 required
+                className="rounded-xl border-slate-200 min-h-[120px]"
               />
+              <p className="text-[11px] text-slate-400">
+                Min 20 characters recommended.
+              </p>
             </div>
-            <div className="space-y-[10px]">
-              <Label>Max Guests</Label>
-              <Input
-                type="number"
-                value={form.maxGuests}
-                onChange={(e) =>
-                  setForm({ ...form, maxGuests: e.target.value })
-                }
-                required
-              />
+
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label className="text-sm font-bold text-slate-700">
+                  Exact Location
+                </Label>
+                <Input
+                  placeholder="Street, City, State"
+                  value={form.location}
+                  onChange={(e) =>
+                    setForm({ ...form, location: e.target.value })
+                  }
+                  required
+                  className="rounded-xl border-slate-200"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label className="text-sm font-bold text-slate-700">
+                  Price (₦)
+                </Label>
+                <Input
+                  type="number"
+                  placeholder="50,000"
+                  value={form.price}
+                  onChange={(e) => setForm({ ...form, price: e.target.value })}
+                  required
+                  className="rounded-xl border-slate-200"
+                />
+              </div>
             </div>
-          </div>
 
-          <div className="space-y-[10px]">
-            <Label>Features (comma separated)</Label>
-            <Input
-              value={form.features}
-              onChange={(e) => setForm({ ...form, features: e.target.value })}
-              placeholder="WiFi, Pool, AC..."
-            />
-          </div>
+            <div className="grid grid-cols-3 gap-4">
+              <div className="space-y-2">
+                <Label className="text-sm font-bold text-slate-700">
+                  Bedrooms
+                </Label>
+                <Input
+                  type="number"
+                  placeholder="2"
+                  value={form.bedrooms}
+                  onChange={(e) =>
+                    setForm({ ...form, bedrooms: e.target.value })
+                  }
+                  required
+                  className="rounded-xl border-slate-200"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label className="text-sm font-bold text-slate-700">
+                  Bathrooms
+                </Label>
+                <Input
+                  type="number"
+                  placeholder="2"
+                  value={form.bathrooms}
+                  onChange={(e) =>
+                    setForm({ ...form, bathrooms: e.target.value })
+                  }
+                  required
+                  className="rounded-xl border-slate-200"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label className="text-sm font-bold text-slate-700">
+                  Max Guests
+                </Label>
+                <Input
+                  type="number"
+                  placeholder="4"
+                  value={form.maxGuests}
+                  onChange={(e) =>
+                    setForm({ ...form, maxGuests: e.target.value })
+                  }
+                  required
+                  className="rounded-xl border-slate-200"
+                />
+              </div>
+            </div>
 
-          <div className="space-y-[10px]">
-            <Label>Images</Label>
-
-            <Empty
-              className="border border-dashed cursor-pointer hover:bg-muted/50 transition-colors"
-              onClick={triggerFileInput}
-            >
-              <EmptyHeader>
-                <EmptyMedia variant="icon">
-                  <Image />
-                </EmptyMedia>
-                <EmptyDescription>
-                  Upload Clear Property Images.
-                </EmptyDescription>
-              </EmptyHeader>
-              <EmptyContent>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    triggerFileInput();
-                  }}
-                >
-                  Upload Images
-                </Button>
-              </EmptyContent>
-            </Empty>
-
-            <Input
-              ref={fileInputRef}
-              type="file"
-              multiple
-              accept="image/*"
-              onChange={handleImageUpload}
-              className="hidden"
-            />
-
-            {images.length > 0 && (
-              <div className="mt-4">
-                <p className="text-sm text-muted-foreground mb-2">
-                  Selected Images ({images.length})
-                </p>
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-                  {images.map((file, index) => (
-                    <div
-                      key={index}
-                      className="relative group rounded-lg overflow-hidden border border-border aspect-square"
-                    >
-                      <img
-                        src={URL.createObjectURL(file)}
-                        alt={`Preview ${index}`}
-                        className="w-full h-full object-cover"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => removeImage(index)}
-                        className="absolute top-2 right-2 bg-black/70 hover:bg-black text-white p-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
-                      >
-                        <X size={16} />
-                      </button>
-                      <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-2">
-                        <p className="text-white text-xs truncate">
-                          {file.name}
-                        </p>
-                      </div>
-                    </div>
-                  ))}
+            <div className="space-y-3 p-4 bg-slate-50 rounded-2xl border border-slate-100">
+              <div className="flex justify-between items-center">
+                <Label className="text-sm font-bold text-slate-700">
+                  Key Features (5 features max.)
+                </Label>
+                <div className="flex items-center gap-1.5">
+                  {featureCount > 0 && featureCount <= 5 ? (
+                    <span className="flex items-center gap-1 text-[11px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
+                      <CheckCircle2 size={12} />
+                      {featureCount}/5 Added
+                    </span>
+                  ) : featureCount > 5 ? (
+                    <span className="flex items-center gap-1 text-[11px] font-bold text-red-600 bg-red-50 px-2 py-0.5 rounded-full">
+                      <AlertCircle size={12} />
+                      Limit Exceeded ({featureCount}/5)
+                    </span>
+                  ) : (
+                    <span className="flex items-center gap-1 text-[11px] font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded-full">
+                      <AlertCircle size={12} />
+                      Add 1-5 features
+                    </span>
+                  )}
                 </div>
               </div>
-            )}
+              <Input
+                value={form.features}
+                onChange={(e) => setForm({ ...form, features: e.target.value })}
+                placeholder="WiFi, Pool, AC, Security, Parking"
+                className={`rounded-xl bg-white transition-all ${
+                  featureCount > 5
+                    ? "border-red-300 ring-red-50"
+                    : "border-slate-200"
+                }`}
+              />
+              <div className="flex flex-wrap gap-2">
+                {featuresList.map((feature, i) => (
+                  <span
+                    key={i}
+                    className="text-[10px] font-bold uppercase tracking-wider bg-white border border-slate-200 text-slate-500 px-2.5 py-1 rounded-lg"
+                  >
+                    {feature}
+                  </span>
+                ))}
+              </div>
+              <p className="text-[11px] text-slate-400">
+                Type 1 to 5 features separated by commas.
+              </p>
+            </div>
+
+            <div className="space-y-3">
+              <Label className="text-sm font-bold text-slate-700">
+                Property Images
+              </Label>
+              <p className="text-[11px] text-slate-400 -mt-1">
+                Upload all image formats (JPG, PNG, WEBP, etc.). Min 1 image
+                required.
+              </p>
+
+              <Empty
+                className="border border-dashed border-slate-300 rounded-3xl cursor-pointer hover:bg-slate-50/50 transition-colors py-10"
+                onClick={triggerFileInput}
+              >
+                <EmptyHeader>
+                  <EmptyMedia variant="icon" className="bg-primary-color/5">
+                    <Image className="text-primary-color" />
+                  </EmptyMedia>
+                  <EmptyDescription className="font-medium text-slate-500">
+                    Click to browse or drag and drop images
+                  </EmptyDescription>
+                </EmptyHeader>
+                <EmptyContent>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    type="button"
+                    className="rounded-xl border-slate-200 font-bold"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      triggerFileInput();
+                    }}
+                  >
+                    Upload Images
+                  </Button>
+                </EmptyContent>
+              </Empty>
+
+              <Input
+                ref={fileInputRef}
+                type="file"
+                multiple
+                accept="image/*"
+                onChange={handleImageUpload}
+                className="hidden"
+              />
+
+              {images.length > 0 && (
+                <div className="mt-4 p-4 bg-slate-50 rounded-2xl border border-slate-100">
+                  <div className="flex justify-between items-center mb-3">
+                    <p className="text-xs font-bold text-slate-600 uppercase tracking-tight">
+                      Selected Photos ({images.length})
+                    </p>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      type="button"
+                      className="h-7 text-[10px] font-bold text-red-600 hover:text-red-700 hover:bg-red-50 rounded-lg"
+                      onClick={() => setImages([])}
+                    >
+                      Clear All
+                    </Button>
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    {images.map((file, index) => (
+                      <div
+                        key={index}
+                        className="relative group rounded-xl overflow-hidden border border-slate-200 aspect-square bg-white shadow-sm"
+                      >
+                        <img
+                          src={URL.createObjectURL(file)}
+                          alt={`Preview ${index}`}
+                          className="w-full h-full object-cover"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => removeImage(index)}
+                          className="absolute top-1.5 right-1.5 bg-white shadow-lg text-red-600 p-1.5 rounded-lg opacity-0 group-hover:opacity-100 transition-all hover:scale-110"
+                        >
+                          <X size={14} />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
 
           <Button
             variant={"adminauthBtn"}
             size={"adminauthBtn"}
             type="submit"
-            className="w-full"
+            className="w-full h-12 text-base font-bold rounded-2xl shadow-lg shadow-primary-color/20"
             disabled={loading}
           >
-            {loading ? "Creating..." : "Create Property"}
+            {loading ? (
+              <div className="flex items-center gap-2">
+                <Loader2 className="h-4 w-4 animate-spin" />
+                <span>Publishing Listing...</span>
+              </div>
+            ) : (
+              "Publish Property Listing"
+            )}
           </Button>
         </form>
       </SheetContent>

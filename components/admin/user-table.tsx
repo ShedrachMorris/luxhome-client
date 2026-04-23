@@ -52,6 +52,7 @@ export default function UserTable() {
     loading,
     fetchUsers,
     updateUserRole,
+    rejectHostApplication,
     toggleVerification,
     deleteUser,
   } = useAdminUserStore();
@@ -59,6 +60,7 @@ export default function UserTable() {
   const [selectedUser, setSelectedUser] = useState<any>(null);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
+  const [statusFilter, setStatusFilter] = useState<string>("all");
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [userToDelete, setUserToDelete] = useState<string | null>(null);
   const [loadingAction, setLoadingAction] = useState<boolean>(false);
@@ -67,8 +69,10 @@ export default function UserTable() {
   const itemsPerPage = 10;
 
   useEffect(() => {
-    fetchUsers();
-  }, [fetchUsers]);
+    fetchUsers({
+      hostApplicationStatus: statusFilter === "pending" ? "pending" : undefined,
+    });
+  }, [fetchUsers, statusFilter]);
 
   const filteredUsers = users.filter((user) => {
     if (!searchTerm.trim()) return true;
@@ -84,7 +88,7 @@ export default function UserTable() {
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [searchTerm]);
+  }, [searchTerm, statusFilter]);
 
   const totalPages = Math.ceil(filteredUsers.length / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;
@@ -96,6 +100,28 @@ export default function UserTable() {
   const openUserSheet = (user: any) => {
     setSelectedUser(user);
     setIsSheetOpen(true);
+  };
+
+  const handleApproveHost = async (userId: string) => {
+    try {
+      await updateUserRole(userId, "host");
+      toast.success("Host Approved", {
+        description: "User role updated to Host.",
+      });
+    } catch (err: any) {
+      toast.error("Approval Failed");
+    }
+  };
+
+  const handleRejectHost = async (userId: string) => {
+    try {
+      await rejectHostApplication(userId);
+      toast.success("Host Rejected", {
+        description: "Host application has been rejected.",
+      });
+    } catch (err: any) {
+      toast.error("Rejection Failed");
+    }
   };
 
   const handleDelete = async () => {
@@ -128,18 +154,29 @@ export default function UserTable() {
           <p className="text-sm text-gray-500">{filteredUsers.length} users</p>
         </div>
 
-        <div className="relative">
-          <Search
-            className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 focus-visible:border-primary-color "
-            size={18}
-          />
-          <Input
-            type="text"
-            placeholder="Search by username, email, display name or business..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="pl-10"
-          />
+        <div className="flex flex-col sm:flex-row gap-4">
+          <div className="relative flex-1">
+            <Search
+              className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"
+              size={18}
+            />
+            <Input
+              type="text"
+              placeholder="Search users..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="pl-10"
+            />
+          </div>
+          <Select value={statusFilter} onValueChange={setStatusFilter}>
+            <SelectTrigger className="w-full sm:w-48">
+              <SelectValue placeholder="All Users" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Users</SelectItem>
+              <SelectItem value="pending">Pending Applications</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
 
         <div className="rounded-md border border-gray-300">
@@ -149,6 +186,7 @@ export default function UserTable() {
                 <TableHead>User</TableHead>
                 <TableHead>Email</TableHead>
                 <TableHead>Role</TableHead>
+                <TableHead>Application</TableHead>
                 <TableHead>Verified</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
@@ -156,14 +194,14 @@ export default function UserTable() {
             <TableBody>
               {loading ? (
                 <TableRow>
-                  <TableCell colSpan={5} className="text-center py-10">
+                  <TableCell colSpan={6} className="text-center py-10">
                     Loading users...
                   </TableCell>
                 </TableRow>
               ) : filteredUsers.length === 0 ? (
                 <TableRow>
                   <TableCell
-                    colSpan={5}
+                    colSpan={6}
                     className="text-center py-10 text-gray-500"
                   >
                     No users found matching your search
@@ -221,6 +259,36 @@ export default function UserTable() {
                             <SelectItem value="admin">Admin</SelectItem>
                           </SelectContent>
                         </Select>
+                      </div>
+                    </TableCell>
+
+                    <TableCell>
+                      <div onClick={(e) => e.stopPropagation()}>
+                        {user.hostApplicationStatus === "pending" ? (
+                          <div className="flex items-center gap-2">
+                            <Button
+                              size="sm"
+                              className="bg-green-600 hover:bg-green-700 text-white h-8 px-3"
+                              onClick={() => handleApproveHost(user._id)}
+                            >
+                              Approve
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="border-red-200 text-red-600 hover:bg-red-50 h-8 px-3"
+                              onClick={() => handleRejectHost(user._id)}
+                            >
+                              Reject
+                            </Button>
+                          </div>
+                        ) : user.hostApplicationStatus === "approved" ? (
+                          <Badge variant="approved">Approved</Badge>
+                        ) : user.hostApplicationStatus === "rejected" ? (
+                          <Badge variant="destructive">Rejected</Badge>
+                        ) : (
+                          <span className="text-xs text-gray-400">None</span>
+                        )}
                       </div>
                     </TableCell>
 

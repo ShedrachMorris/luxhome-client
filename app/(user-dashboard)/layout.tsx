@@ -1,11 +1,21 @@
+"use client";
+
 import ProfileHeader from "@/components/profile-header";
 import ProfileSidebar from "@/components/profile-sidebar";
+import { useEffect } from "react";
+import { useAuthStore } from "@/store/authStore";
 
 type UserLayoutType = {
   children: React.ReactNode;
 };
 
 export default function UserLayout({ children }: UserLayoutType) {
+  const { fetchMe } = useAuthStore();
+
+  useEffect(() => {
+    fetchMe();
+  }, [fetchMe]);
+
   return (
     <section className="min-h-screen bg-slate-50">
       <ProfileHeader />

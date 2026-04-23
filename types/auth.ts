@@ -7,6 +7,7 @@ export interface User {
   businessName?: string;
   phone?: string;
   avatar?: string;
+  hostApplicationStatus?: "none" | "pending" | "approved" | "rejected";
   isVerified: boolean;
 }
 

@@ -28,6 +28,8 @@ interface AuthState {
   completeProfile: (data: CompleteProfileRequest) => Promise<void>;
   forgotPassword: (email: string) => Promise<void>;
   resetPassword: (data: any) => Promise<void>;
+  applyToBeHost: () => Promise<void>;
+  fetchMe: () => Promise<void>;
   logout: () => void;
   clearError: () => void;
 }
@@ -167,7 +169,42 @@ export const useAuthStore = create<AuthState>()(
           throw err;
         }
       },
-
+      applyToBeHost: async () => {
+        set({ loading: true, error: null });
+        try {
+          const res = await authApi.applyToBeHost();
+          const currentUser = get().user;
+          if (currentUser) {
+            set({
+              user: {
+                ...currentUser,
+                hostApplicationStatus: res.data.hostApplicationStatus,
+              },
+            });
+          }
+          set({ loading: false });
+        } catch (err: any) {
+          set({
+            error: err.response?.data?.message || "Application failed",
+            loading: false,
+          });
+          throw err;
+        }
+      },
+      fetchMe: async () => {
+        try {
+          const res = await authApi.getMe();
+          if (res.success) {
+            set({ user: res.data || res.user });
+          }
+        } catch (err: any) {
+          console.error("Fetch me error:", err);
+          // If 401, maybe logout? But for now just log it
+          if (err.response?.status === 401) {
+            get().logout();
+          }
+        }
+      },
       logout: () => {
         if (typeof window !== "undefined") {
           localStorage.removeItem("luxhome-auth");
