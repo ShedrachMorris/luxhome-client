@@ -37,13 +37,11 @@ export default function Hero() {
                 <p className="text-lg md:text-xl text-white mt-6 max-w-2xl">
                     Short and long term rentals from verified hosts across Nigeria’s top cities
                 </p>
-<div className='mt-8 flex gap-4 flex-wrap justify-center'>
+<div className='mt-8 flex items-center justify-center'>
 <Button variant="primary" onClick={goToProperties}>
     View property
 </Button>
-<Button variant="outline"  >
-   Contact Now
-</Button>
+
 </div>
            
 
