@@ -20,6 +20,7 @@ import {
   Clock,
   Users,
   Building2,
+  MessageSquare,
 } from "lucide-react";
 import { SideHeader } from "./sidebar-header";
 import SideFooter from "./side-footer";
@@ -32,6 +33,11 @@ const items = [
     title: "Properties",
     url: "/admin/properties",
     icon: Building2,
+  },
+  {
+    title: "Messages",
+    url: "/admin/messages",
+    icon: MessageSquare,
   },
 ];
 
