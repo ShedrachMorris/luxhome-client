@@ -4,17 +4,41 @@ import ProfileHeader from "@/components/profile-header";
 import ProfileSidebar from "@/components/profile-sidebar";
 import { useEffect } from "react";
 import { useAuthStore } from "@/store/authStore";
+import { useMessageStore } from "@/store/messageStore";
 
 type UserLayoutType = {
   children: React.ReactNode;
 };
 
 export default function UserLayout({ children }: UserLayoutType) {
-  const { fetchMe } = useAuthStore();
+  const { fetchMe, accessToken } = useAuthStore();
+  const { addMessage, updateConversationLastMessage } = useMessageStore();
 
   useEffect(() => {
     fetchMe();
   }, [fetchMe]);
+
+  useEffect(() => {
+    if (!accessToken) return;
+
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:1500/api";
+    const eventSource = new EventSource(`${apiUrl}/messages/stream?token=${accessToken}`);
+
+    eventSource.addEventListener("new_message", (event) => {
+      const data = JSON.parse(event.data);
+      addMessage(data.message);
+      updateConversationLastMessage(data.conversationId, data.message);
+    });
+
+    eventSource.onerror = (error) => {
+      console.error("SSE Error:", error);
+      eventSource.close();
+    };
+
+    return () => {
+      eventSource.close();
+    };
+  }, [accessToken, addMessage, updateConversationLastMessage]);
 
   return (
     <section className="min-h-screen bg-slate-50">

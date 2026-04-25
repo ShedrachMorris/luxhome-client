@@ -51,7 +51,7 @@ export function DropdownMenuAvatar() {
             Profile
           </DropdownMenuItem>
           <Separator />
-          <DropdownMenuItem onClick={() => router.push("")}>
+          <DropdownMenuItem onClick={() => router.push("/users/messages")}>
             <MessageCircle />
             Messages
           </DropdownMenuItem>

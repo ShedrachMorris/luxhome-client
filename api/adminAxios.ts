@@ -7,7 +7,7 @@ const adminAxios = axios.create({
 
 adminAxios.interceptors.request.use(
   (config) => {
-    const token = Cookies.get("token");
+    const token = Cookies.get("admin_token");
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
@@ -23,8 +23,13 @@ adminAxios.interceptors.response.use(
       error.response?.status === 401 &&
       !error.config.url.includes("/auth/login")
     ) {
-      Cookies.remove("token");
-      window.location.href = "/admin-login";
+      Cookies.remove("admin_token", { path: "/" });
+      if (
+        typeof window !== "undefined" &&
+        window.location.pathname !== "/admin-login"
+      ) {
+        window.location.href = "/admin-login";
+      }
     }
     return Promise.reject(error);
   },

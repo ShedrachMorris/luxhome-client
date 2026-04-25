@@ -36,10 +36,11 @@ export const useAuthStore = create<AuthState>()(
       isHydrated: false,
 
       login: (userData, token) => {
-        Cookies.set("token", token, {
+        Cookies.set("admin_token", token, {
           expires: 7,
-          secure: true,
-          sameSite: "strict",
+          secure: process.env.NODE_ENV === "production",
+          sameSite: process.env.NODE_ENV === "production" ? "strict" : "lax",
+          path: "/",
         });
         set({
           user: userData,
@@ -49,7 +50,7 @@ export const useAuthStore = create<AuthState>()(
       },
 
       logout: () => {
-        Cookies.remove("token");
+        Cookies.remove("admin_token", { path: "/" });
         set({ user: null, token: null, isAuthenticated: false });
       },
 
@@ -72,6 +73,11 @@ export const useAuthStore = create<AuthState>()(
     }),
     {
       name: "luxhomes-auth-storage",
+      partialize: (state) => ({
+        user: state.user,
+        token: state.token,
+        isAuthenticated: state.isAuthenticated,
+      }),
       onRehydrateStorage: () => (state) => {
         if (state) {
           state.isHydrated = true;

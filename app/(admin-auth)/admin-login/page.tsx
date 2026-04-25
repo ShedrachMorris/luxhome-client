@@ -33,6 +33,14 @@ export default function page() {
         const token = data.accessToken || data.token;
         const userData = data.user;
 
+        if (userData.role !== "admin") {
+          toast.error("Access Denied", {
+            description: "You do not have administrative privileges.",
+          });
+          setLoading(false);
+          return;
+        }
+
         login(userData, token);
         await fetchCurrentUser();
 
